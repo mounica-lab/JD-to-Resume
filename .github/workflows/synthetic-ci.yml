@@ -1,0 +1,29 @@
+name: Synthetic regression checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Deterministic regression suite
+        run: node scripts/test.mjs
+      - name: Install document validation tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra lmodern poppler-utils
+      - name: Compile and check trusted synthetic résumé
+        run: |
+          python3 scripts/validate_document.py evals/fixtures/synthetic-resume.tex --expected-text "Synthetic Candidate" --expected-text "Synthetic Example Company" --expected-text "Owned discovery and onboarding workstream"
