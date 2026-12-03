@@ -1,5 +1,5 @@
 import {readFileSync} from "node:fs";
-import {lenses,normalize,schemaErrors,validateBundle} from "./validation-core.mjs";
+import {lenses,normalize,schemaErrors,validateBundle,validateExecution} from "./validation-core.mjs";
 import {schemas} from "./validate.mjs";
 function runTests(fixture,scenarios,schemas,lenses){
   const results=[];
@@ -36,9 +36,31 @@ function runTests(fixture,scenarios,schemas,lenses){
   test("reject unknown schema keywords",()=>schemaErrors("x",{type:"string",unexpectedKeyword:true}).some(e=>e.includes("unsupported")));
   return results;
 }
+function strictTests(fixture,schemas,lenses,validateExecution){
+ const {role,evidence,mapping}=fixture,output=JSON.parse(JSON.stringify(fixture.output));output.document_status="passed";
+ const claim=output.claims[0],doc=claim.text;
+ const review={generator_pass:"synthetic-generation",reviewer_pass:"synthetic-review",review_mode:"separate_same_model_pass",document_text:doc,reviewed_document_text:doc,coverage:"pass",claims:[{claim_id:claim.id,reviewed_text:doc,evidence_ids:["E1"],support:[{evidence_id:"E1",excerpt:"Offline evaluation completed; release held"}],verdict:"entailed"}],eligibility:role.eligibility.map(e=>({requirement:e.requirement,status:e.status,acknowledgement:"Explicitly disclosed in private review; not assumed met."}))};
+ const valid={role,evidence,mapping,output,review};
+ const clone=x=>JSON.parse(JSON.stringify(x));const results=[];
+ const test=(name,mutate,expected)=>{const b=clone(valid);mutate(b);const errors=validateExecution(b,schemas,lenses);results.push({name,pass:expected?errors.some(e=>e.includes(expected)):errors.length===0,errors});};
+ test("strict valid reviewed synthetic execution",()=>{},null);
+ test("strict rejects empty execution",b=>{for(const k of Object.keys(b))delete b[k]},"execution missing");
+ test("strict rejects absent ledger",b=>delete b.output,"execution missing output");
+ test("strict rejects absent evidence",b=>delete b.evidence,"execution missing evidence");
+ test("strict rejects fabricated changed sentence with stale review",b=>b.output.claims[0].text="Increased production revenue by 900% and led 50 engineers.","claim text mismatch");
+ test("strict rejects changed final document",b=>b.review.document_text+=" A new sentence.","not bound");
+ test("strict rejects missing claim review",b=>b.review.claims[0].claim_id="other","coverage mismatch");
+ test("strict rejects invented source excerpt",b=>b.review.claims[0].support[0].excerpt="Led 50 engineers","excerpt not found");
+ test("strict rejects pending semantic review",b=>b.review.claims[0].verdict="uncertain","semantic review not passed");
+ test("strict rejects same pass identifier",b=>b.review.reviewer_pass=b.review.generator_pass,"separate pass");
+ test("strict rejects eligibility contradiction",b=>b.review.eligibility[0].status="met","eligibility review");
+ test("strict rejects unvalidated document",b=>b.output.document_status="not_run","final document checks");
+ test("strict rejects uncovered document review",b=>b.review.coverage="pending","coverage review not passed");
+ return results;
+}
 const read=n=>JSON.parse(readFileSync(new URL("../evals/fixtures/"+n+".json",import.meta.url),"utf8"));
 const fixture={role:read("role-consumer"),evidence:read("evidence"),mapping:read("mapping"),output:read("output"),learning:read("learning")};
-const results=runTests(fixture,read("scenarios"),schemas,lenses);
+const results=[...runTests(fixture,read("scenarios"),schemas,lenses),...strictTests(fixture,schemas,lenses,validateExecution)];
 for(const r of results)console.log((r.pass?"PASS ":"FAIL ")+r.name+(r.error?" — "+r.error:""));
 console.log(results.filter(r=>r.pass).length+"/"+results.length+" deterministic checks passed");
 if(results.some(r=>!r.pass))process.exitCode=1;

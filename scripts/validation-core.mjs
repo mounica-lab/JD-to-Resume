@@ -124,4 +124,41 @@ function validateBundle(bundle,schemas,lenses){
   if(errors.length)return errors;
   return semanticErrors(bundle,lenses);
 }
-export {normalize,schemaErrors,semanticErrors,validateBundle};
+function validateExecution(bundle,schemas,lenses) {
+  const errors=[];
+  if(!bundle||typeof bundle!=="object"||Array.isArray(bundle))return ["execution must be an object"];
+  const required=["role","evidence","mapping","output","review"];
+  for(const k of required)if(!Object.hasOwn(bundle,k))errors.push("execution missing "+k);
+  for(const k of Object.keys(bundle))if(!required.includes(k))errors.push("unexpected execution record "+k);
+  if(errors.length)return errors;
+  const {role,evidence,mapping,output,review}=bundle;
+  errors.push(...validateBundle({role,evidence,mapping,output},schemas,lenses));
+  errors.push(...schemaErrors(review,schemas.execution_review,"review"));
+  if(errors.length)return errors;
+  const norm=s=>s.replace(/[’‘]/g,"'").replace(/[–—]/g,"-").replace(/-\s*\n\s*(?=[a-z])/g,"").replace(/\s+/g," ").trim();
+  const doc=norm(review.document_text);
+  if(!doc||doc!==norm(review.reviewed_document_text))errors.push("review not bound to final document text");
+  if(review.generator_pass.trim()===review.reviewer_pass.trim())errors.push("review must be a separate pass");
+  if(review.coverage!=="pass")errors.push("complete document coverage review not passed");
+  if(output.document_status!=="passed")errors.push("final document checks not passed");
+  const claimIds=output.claims.map(c=>c.id);
+  if(!unique(review.claims.map(c=>c.claim_id))||review.claims.length!==claimIds.length||review.claims.some(c=>!claimIds.includes(c.claim_id)))errors.push("review claim coverage mismatch");
+  const es=new Map(evidence.map(e=>[e.id,e]));
+  for(const claim of output.claims){
+    const r=review.claims.find(x=>x.claim_id===claim.id);
+    if(!r)continue;
+    if(norm(claim.text)!==norm(r.reviewed_text)||!doc.includes(norm(claim.text)))errors.push("review or final document claim text mismatch: "+claim.id);
+    if(r.verdict!=="entailed")errors.push("semantic review not passed: "+claim.id);
+    if(!unique(r.evidence_ids)||r.evidence_ids.length!==claim.evidence_ids.length||r.evidence_ids.some(i=>!claim.evidence_ids.includes(i)))errors.push("review evidence coverage mismatch: "+claim.id);
+    for(const id of claim.evidence_ids)if(!r.support.some(s=>s.evidence_id===id))errors.push("review lacks source excerpt: "+claim.id);
+    for(const s of r.support){
+      const e=es.get(s.evidence_id);
+      const fields=e?[e.context,e.problem,e.contribution,e.mechanism,...e.outcomes,...e.metrics.flatMap(m=>[m.scope,m.period,m.baseline_or_denominator,String(m.value)+" "+m.unit])]:[];
+      if(!claim.evidence_ids.includes(s.evidence_id)||!norm(s.excerpt)||!fields.some(f=>norm(f).includes(norm(s.excerpt))))errors.push("review source excerpt not found in evidence record: "+claim.id);
+    }
+  }
+  const elig=role.eligibility;
+  if(review.eligibility.length!==elig.length||!unique(review.eligibility.map(e=>e.requirement))||elig.some(e=>!review.eligibility.some(r=>r.requirement===e.requirement&&r.status===e.status&&r.acknowledgement.trim())))errors.push("eligibility review does not preserve role assessment");
+  return errors;
+}
+export {normalize,schemaErrors,semanticErrors,validateBundle,validateExecution};

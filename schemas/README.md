@@ -1,3 +1,5 @@
 # Data contracts
 
 Draft 2020-12 JSON schemas for private runner artifacts and synthetic fixtures. The dependency-free validator implements the exact subset used here (type, enum, required, properties, additionalProperties, items, minItems, minLength, pattern, minimum, maximum). It rejects unsupported keywords rather than pretending to be a full JSON Schema engine. Never store real records in this repository. Shape validation is separate from semantic review.
+
+The execution-review schema supplements, rather than replaces, individual record schemas. The strict execution command requires a complete role/evidence/mapping/output/review bundle. Do not use the partial-bundle CLI as a final-delivery gate.
