@@ -1,0 +1,7 @@
+# Quality review
+
+Universal gates (pass/fail, not averaged): facts and source resolution; correct attribution and ownership; metric definition and scope; lifecycle and causal integrity; writing and independent competencies; chronology and readability; privacy; valid source. A single material factual or privacy failure blocks delivery as final.
+
+Adaptive review: for each core requirement, assess coverage, demonstrated depth, ownership and relevant intersections. Report direct/transferable/partial/missing separately. Identify hiring risks reduced and remaining. A capability gap is not a curation failure: do not fill it with invented evidence. A curation failure exists when relevant verified evidence was available but omitted/misrepresented. Record a reason and correction for each judgment. No universal numeric alignment pass score is established yet.
+
+Deterministic: validate schemas, lens allocation and exact 100% profile, evidence IDs and reference integrity, ledger status, metric provenance, unresolved placeholders, actual compilation/page count/extraction when tools exist. These checks cannot establish whether a sentence is entailed by evidence; judgment-based review must compare each claim to sources, including metrics, causal language, and scope. Review the actual rendered pages for legibility. Report skipped checks as not run, never as pass. See evals/README.md for the regression protocol.

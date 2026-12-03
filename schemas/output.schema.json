@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "role_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            "minItems": 1
+          },
+          "ownership": {
+            "enum": [
+              "O1",
+              "O2",
+              "O3",
+              "O4"
+            ]
+          },
+          "lifecycle": {
+            "enum": [
+              "proposed",
+              "designed",
+              "implemented",
+              "tested",
+              "withheld",
+              "released",
+              "adopted",
+              "measured_impact"
+            ]
+          },
+          "metric_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "metric_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "value": {
+                  "type": "number"
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "kind": {
+                  "enum": [
+                    "measured",
+                    "estimated",
+                    "target"
+                  ]
+                },
+                "qualification": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "evidence_id",
+                "metric_id",
+                "value",
+                "unit",
+                "kind",
+                "qualification"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "causal_claim": {
+            "type": "boolean"
+          },
+          "causal_support": {
+            "type": "string",
+            "minLength": 1
+          },
+          "review": {
+            "enum": [
+              "pass",
+              "fail",
+              "pending"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "evidence_ids",
+          "ownership",
+          "lifecycle",
+          "metric_refs",
+          "causal_claim",
+          "causal_support",
+          "review"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "universal_review": {
+      "enum": [
+        "pass",
+        "fail",
+        "pending"
+      ]
+    },
+    "adaptive_review": {
+      "type": "string",
+      "minLength": 1
+    },
+    "document_status": {
+      "enum": [
+        "not_run",
+        "failed",
+        "passed"
+      ]
+    }
+  },
+  "required": [
+    "role_id",
+    "claims",
+    "universal_review",
+    "adaptive_review",
+    "document_status"
+  ],
+  "additionalProperties": false
+}

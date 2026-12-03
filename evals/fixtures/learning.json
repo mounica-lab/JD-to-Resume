@@ -1,0 +1,21 @@
+{
+  "id": "L1",
+  "classification": "quality_defect",
+  "scope": "public_system",
+  "source": "Synthetic regression",
+  "authority": "Proposed by test maintainer",
+  "confidence": "high",
+  "component": "claim ledger",
+  "existing_rules": [
+    "Preserve lifecycle"
+  ],
+  "conflicts": [],
+  "proposed_change": "Reject a released claim supported only by withheld release",
+  "acceptance_criteria": [
+    "Negative case rejects lifecycle inflation"
+  ],
+  "status": "proposed",
+  "supersedes": [],
+  "approval_revision": "pending",
+  "synthetic_or_sanitized": true
+}

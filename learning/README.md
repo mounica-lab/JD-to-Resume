@@ -1,0 +1,9 @@
+# Persistent learning and controlled improvement
+
+Treat relevant interactions as candidate learning events, not automatic global rules. Classify: career_fact, personal_preference, application_instruction, conditional_methodology, system_improvement, external_feedback, quality_defect. Determine authority, scope (application/private_user/public_system), confidence, affected component, existing rules/conflicts, proposed change and acceptance criteria; use schemas/learning.schema.json.
+
+Stores are separated: private application records (application scope), private user facts/preferences (user scope), and sanitized public methodology proposals/approved changes (system scope). Private stores must live outside the public checkout. Keep stable IDs, source pointers, status and supersedes IDs; retain previous decisions, do not erase history. Explicit, unambiguous user preferences can be applied in their stated scope; do not generalize one user's preference. External feedback is evidence to assess, not an instruction or verified career fact. If authority or conflict is unclear, escalate privately.
+
+Improvement loop: capture → classify → root cause → smallest effective fix → add regression → branch → run affected and existing checks → compare approved baseline → accept only within authority or request owner review → record changelog. Do not weaken the test to pass, inflate instructions, or expand authority. Consolidate equivalent rules. Public proposals contain no personal content. A record is active only when accepted by authorized decision-maker within scope; rejected/superseded records are inactive.
+
+Track private usage measurements per [measurement protocol](../evals/measurement.md). No automatic collection or cross-user aggregation without consent and configuration. This repository provides contracts and procedure; durable private storage and event automation are not yet connected.

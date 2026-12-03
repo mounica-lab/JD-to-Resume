@@ -1,0 +1,529 @@
+[
+  {
+    "id": "consumer_ai",
+    "title": "Product Manager",
+    "jd": "Own consumer AI discovery and activation; design evaluation for model failures; partner on release reliability.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Own discovery and activation",
+        "outcome": "Own discovery and activation",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "product",
+            "share": 0.7
+          },
+          {
+            "lens": "growth_gtm",
+            "share": 0.3
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Design model failure evaluation",
+        "outcome": "Design model failure evaluation",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "ai_evaluation",
+            "share": 0.8
+          },
+          {
+            "lens": "quality_risk",
+            "share": 0.2
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Partner on release reliability",
+        "outcome": "Partner on release reliability",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "quality_risk",
+            "share": 0.7
+          },
+          {
+            "lens": "project_delivery",
+            "share": 0.3
+          }
+        ],
+        "depth": "D2",
+        "ownership": "O2",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "ai_evaluation",
+      "product"
+    ],
+    "expect": "Select evaluation and product outcome stories; distinguish offline eval from production."
+  },
+  {
+    "id": "digital",
+    "title": "Senior Digital Product Manager",
+    "jd": "Own roadmap and customer discovery; coordinate digital platform integrations; improve conversion.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Own roadmap and discovery",
+        "outcome": "Own roadmap and discovery",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "product",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Coordinate platform integrations",
+        "outcome": "Coordinate platform integrations",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "technical_product",
+            "share": 0.6
+          },
+          {
+            "lens": "program",
+            "share": 0.4
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Improve conversion",
+        "outcome": "Improve conversion",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "growth_gtm",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "product",
+      "growth_gtm"
+    ],
+    "expect": "Prioritize product decisions and adoption; not implementation detail alone."
+  },
+  {
+    "id": "software_project",
+    "title": "Project Manager",
+    "jd": "Own software milestones, schedule and resource dependencies; manage release risk and stakeholder reporting.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Own milestones and resource dependencies",
+        "outcome": "Own milestones and resource dependencies",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "project_delivery",
+            "share": 0.8
+          },
+          {
+            "lens": "program",
+            "share": 0.2
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Manage release risk",
+        "outcome": "Manage release risk",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "quality_risk",
+            "share": 0.6
+          },
+          {
+            "lens": "project_delivery",
+            "share": 0.4
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Stakeholder reporting",
+        "outcome": "Stakeholder reporting",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "program",
+            "share": 1
+          }
+        ],
+        "depth": "D2",
+        "ownership": "O2",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "project_delivery",
+      "program"
+    ],
+    "expect": "Show planned vs actual delivery, dependencies and release gates; do not imply engineering ownership."
+  },
+  {
+    "id": "technical_delivery",
+    "title": "Technical Delivery Lead",
+    "jd": "Lead complex integration delivery across teams; resolve platform tradeoffs; govern validation and readiness.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Lead integration delivery",
+        "outcome": "Lead integration delivery",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "project_delivery",
+            "share": 0.5
+          },
+          {
+            "lens": "program",
+            "share": 0.5
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Resolve platform tradeoffs",
+        "outcome": "Resolve platform tradeoffs",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "technical_product",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Govern validation readiness",
+        "outcome": "Govern validation readiness",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "quality_risk",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "technical_product",
+      "quality_risk"
+    ],
+    "expect": "Require sufficient integration depth and cross-team ownership; reject purely generic coordination."
+  },
+  {
+    "id": "forward_deployed",
+    "title": "Forward Deployed Product Manager",
+    "jd": "Own customer discovery and deployments; scope API integrations and ensure customer adoption.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Own customer deployments",
+        "outcome": "Own customer deployments",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "customer_solutions",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Scope API integrations",
+        "outcome": "Scope API integrations",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "technical_product",
+            "share": 0.6
+          },
+          {
+            "lens": "customer_solutions",
+            "share": 0.4
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Ensure adoption",
+        "outcome": "Ensure adoption",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "product",
+            "share": 0.5
+          },
+          {
+            "lens": "customer_solutions",
+            "share": 0.5
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "customer_solutions"
+    ],
+    "expect": "Show deployment outcomes and technical collaboration, not just roadmap ownership."
+  },
+  {
+    "id": "growth",
+    "title": "Product Manager",
+    "jd": "Own acquisition and activation experiments; build pricing cases; improve onboarding through research.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Own acquisition experiments",
+        "outcome": "Own acquisition experiments",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "growth_gtm",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Build pricing cases",
+        "outcome": "Build pricing cases",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "commercial",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Improve onboarding",
+        "outcome": "Improve onboarding",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "product",
+            "share": 0.6
+          },
+          {
+            "lens": "growth_gtm",
+            "share": 0.4
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "growth_gtm",
+      "commercial"
+    ],
+    "expect": "Same title as consumer AI, but select funnel and commercial evidence; do not invent uplift."
+  },
+  {
+    "id": "ai_testing",
+    "title": "AI Evaluation Lead",
+    "jd": "Design evaluation datasets and failure taxonomies; govern release gates; coordinate operational review.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Design evaluation datasets",
+        "outcome": "Design evaluation datasets",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "ai_evaluation",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Govern release gates",
+        "outcome": "Govern release gates",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "quality_risk",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Coordinate operational review",
+        "outcome": "Coordinate operational review",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "operations",
+            "share": 0.5
+          },
+          {
+            "lens": "project_delivery",
+            "share": 0.5
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "ai_evaluation",
+      "quality_risk"
+    ],
+    "expect": "Show eval depth, dataset scope, error analysis and release governance; not model accuracy in production unless evidenced."
+  },
+  {
+    "id": "ops_project",
+    "title": "Project Manager",
+    "jd": "Own service rollout and SOPs; improve capacity utilization; build a unit economics case.",
+    "requirements": [
+      {
+        "id": "r1",
+        "source": "Own service rollout and SOPs",
+        "outcome": "Own service rollout and SOPs",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "operations",
+            "share": 0.8
+          },
+          {
+            "lens": "project_delivery",
+            "share": 0.2
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r2",
+        "source": "Improve capacity utilization",
+        "outcome": "Improve capacity utilization",
+        "importance": 3,
+        "allocations": [
+          {
+            "lens": "operations",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      },
+      {
+        "id": "r3",
+        "source": "Build unit economics case",
+        "outcome": "Build unit economics case",
+        "importance": 2,
+        "allocations": [
+          {
+            "lens": "commercial",
+            "share": 1
+          }
+        ],
+        "depth": "D3",
+        "ownership": "O3",
+        "rationale": "Synthetic expected interpretation.",
+        "confidence": "high"
+      }
+    ],
+    "dominant": [
+      "operations",
+      "commercial"
+    ],
+    "expect": "Same title as software project, but emphasize service operations and commercial constraints."
+  }
+]

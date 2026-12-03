@@ -1,0 +1,63 @@
+{
+  "role_id": "consumer_ai",
+  "matches": [
+    {
+      "requirement_id": "r1",
+      "match": "partial",
+      "evidence_ids": [
+        "E2"
+      ],
+      "demonstrated_depth": "D3",
+      "demonstrated_ownership": "O2",
+      "gap": "No end-to-end ownership or activation outcome",
+      "rationale": "Discovery and flow implementation supported."
+    },
+    {
+      "requirement_id": "r2",
+      "match": "partial",
+      "evidence_ids": [
+        "E1"
+      ],
+      "demonstrated_depth": "D3",
+      "demonstrated_ownership": "O2",
+      "gap": "No O3 accountability",
+      "rationale": "Offline evaluation directly relevant but ownership narrower."
+    },
+    {
+      "requirement_id": "r3",
+      "match": "direct",
+      "evidence_ids": [
+        "E1"
+      ],
+      "demonstrated_depth": "D3",
+      "demonstrated_ownership": "O2",
+      "gap": "None for defined workstream",
+      "rationale": "Recommended holding release based on error review."
+    }
+  ],
+  "stories": [
+    {
+      "evidence_id": "E1",
+      "primary": "Evaluation design",
+      "secondary": [
+        "Release risk judgment"
+      ],
+      "tertiary": [],
+      "rationale": "Two independent competencies; no third substantiated."
+    },
+    {
+      "evidence_id": "E2",
+      "primary": "Customer discovery",
+      "secondary": [
+        "Onboarding design"
+      ],
+      "tertiary": [],
+      "rationale": "No third independently supported."
+    }
+  ],
+  "candidate_gaps": [
+    "O3 accountability",
+    "Mandatory eligibility unknown"
+  ],
+  "curation_failures": []
+}

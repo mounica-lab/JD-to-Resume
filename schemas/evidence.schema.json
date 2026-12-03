@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+      },
+      "context": {
+        "type": "string",
+        "minLength": 1
+      },
+      "problem": {
+        "type": "string",
+        "minLength": 1
+      },
+      "contribution": {
+        "type": "string",
+        "minLength": 1
+      },
+      "mechanism": {
+        "type": "string",
+        "minLength": 1
+      },
+      "collaborators": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 0
+      },
+      "outcomes": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 0
+      },
+      "metrics": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1
+            },
+            "period": {
+              "type": "string",
+              "minLength": 1
+            },
+            "baseline_or_denominator": {
+              "type": "string",
+              "minLength": 1
+            },
+            "kind": {
+              "enum": [
+                "measured",
+                "estimated",
+                "target"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "value",
+            "unit",
+            "scope",
+            "period",
+            "baseline_or_denominator",
+            "kind",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0
+      },
+      "depth": {
+        "enum": [
+          "D0",
+          "D1",
+          "D2",
+          "D3",
+          "D4"
+        ]
+      },
+      "ownership": {
+        "enum": [
+          "O1",
+          "O2",
+          "O3",
+          "O4"
+        ]
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "verification": {
+        "enum": [
+          "user_confirmed",
+          "corroborated",
+          "unverified",
+          "conflicted"
+        ]
+      },
+      "lifecycle": {
+        "enum": [
+          "proposed",
+          "designed",
+          "implemented",
+          "tested",
+          "withheld",
+          "released",
+          "adopted",
+          "measured_impact"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "context",
+      "problem",
+      "contribution",
+      "mechanism",
+      "collaborators",
+      "outcomes",
+      "metrics",
+      "depth",
+      "ownership",
+      "source",
+      "verification",
+      "lifecycle"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 1
+}
