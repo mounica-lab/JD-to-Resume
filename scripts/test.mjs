@@ -40,7 +40,13 @@ function strictTests(fixture,schemas,lenses,validateExecution){
  const {role,evidence,mapping}=fixture,output=JSON.parse(JSON.stringify(fixture.output));output.document_status="passed";
  const claim=output.claims[0],doc=claim.text;
  const review={generator_pass:"synthetic-generation",reviewer_pass:"synthetic-review",review_mode:"separate_same_model_pass",document_text:doc,reviewed_document_text:doc,coverage:"pass",claims:[{claim_id:claim.id,reviewed_text:doc,evidence_ids:["E1"],support:[{evidence_id:"E1",excerpt:"Offline evaluation completed; release held"}],verdict:"entailed"}],eligibility:role.eligibility.map(e=>({requirement:e.requirement,status:e.status,acknowledgement:"Explicitly disclosed in private review; not assumed met."}))};
- const valid={role,evidence,mapping,output,review};
+ const supportedDimensions={ownership:"supported",scope:"supported",lifecycle:"supported",measurement:"supported",causality:"not_applicable",implied_outcome:"supported"};
+ review.claims[0].dimensions={...supportedDimensions};review.claims[0].reason="Offline scope and recommendation supported by synthetic evidence.";
+ const second={id:"C2",text:"Owned discovery and onboarding workstream; the flow was implemented.",evidence_ids:["E2"],ownership:"O2",lifecycle:"implemented",metric_refs:[],causal_claim:false,causal_support:"Not applicable",review:"pass"};
+ output.claims.push(second);review.document_text+=" "+second.text;review.reviewed_document_text=review.document_text;
+ review.claims.push({claim_id:"C2",reviewed_text:second.text,evidence_ids:["E2"],support:[{evidence_id:"E2",excerpt:"Owned discovery and onboarding workstream"}],verdict:"entailed",dimensions:{...supportedDimensions,measurement:"not_applicable"},reason:"No adoption claim."});
+ const discovery={role_id:role.role_id,requirements:mapping.matches.map(m=>({requirement_id:m.requirement_id,sources:[{source_id:"S1",locator:"Synthetic career evidence",status:"searched",finding:"Synthetic records reviewed",blocking:false}],candidates:m.evidence_ids.map(evidence_id=>({evidence_id,source_ids:["S1"],disposition:"selected",reason:"Relevant to requirement and used in document"})),conflicts:[],sufficiency:"sufficient",gap:"None",coverage_review:"pass",review_reason:"Synthetic coverage verified against known records"}))};
+ const valid={role,evidence,mapping,output,review,discovery};
  const clone=x=>JSON.parse(JSON.stringify(x));const results=[];
  const test=(name,mutate,expected)=>{const b=clone(valid);mutate(b);const errors=validateExecution(b,schemas,lenses);results.push({name,pass:expected?errors.some(e=>e.includes(expected)):errors.length===0,errors});};
  test("strict valid reviewed synthetic execution",()=>{},null);
@@ -56,6 +62,19 @@ function strictTests(fixture,schemas,lenses,validateExecution){
  test("strict rejects eligibility contradiction",b=>b.review.eligibility[0].status="met","eligibility review");
  test("strict rejects unvalidated document",b=>b.output.document_status="not_run","final document checks");
  test("strict rejects uncovered document review",b=>b.review.coverage="pending","coverage review not passed");
+ test("discovery rejects missing inventory",b=>delete b.discovery,"execution missing discovery");
+ test("discovery rejects unreviewed requirement",b=>b.discovery.requirements.pop(),"discovery requirement coverage mismatch");
+ test("discovery rejects unresolved material source",b=>b.discovery.requirements[0].sources.push({source_id:"S2",locator:"Missing project record",status:"unavailable",finding:"Material release receipt unavailable",blocking:true}),"blocking evidence discovery gap");
+ test("discovery rejects silent conflict",b=>b.discovery.requirements[0].conflicts.push({description:"Date differs",resolution:"Not resolved",blocking:false}),"sufficiency ignores");
+ test("discovery rejects unaccounted mapped evidence",b=>b.discovery.requirements[0].candidates=[],"mapped evidence absent");
+ test("discovery rejects selected story not in final document",b=>{b.output.claims.pop();b.review.claims.pop();b.review.document_text=b.output.claims[0].text;b.review.reviewed_document_text=b.review.document_text},"selected discovery evidence absent");
+ test("discovery rejects reviewed material omission",b=>{b.discovery.requirements[0].candidates[0].disposition="excluded";b.discovery.requirements[0].candidates[0].reason="Removed for space";b.discovery.requirements[0].sufficiency="sufficient_with_gap";b.discovery.requirements[0].gap="Relevant accomplishment omitted";b.discovery.requirements[0].coverage_review="material_omission"},"discovery coverage review not passed");
+ test("discovery accepts disclosed nonblocking gap",b=>{b.discovery.requirements[0].sources.push({source_id:"S2",locator:"Optional corroboration",status:"unavailable",finding:"Not needed for bounded claim",blocking:false});b.discovery.requirements[0].sufficiency="sufficient_with_gap";b.discovery.requirements[0].gap="Optional corroboration unavailable; claim uses inspected record"},null);
+ const synchronized=(b,text,dimension,reason)=>{const prior=b.output.claims[0].text;b.output.claims[0].text=text;b.review.claims[0].reviewed_text=text;b.review.document_text=b.review.document_text.replace(prior,text);b.review.reviewed_document_text=b.review.document_text;b.review.claims[0].dimensions[dimension]="unsupported";b.review.claims[0].reason=reason;b.review.claims[0].verdict="unsupported"};
+ test("review blocks synchronized unsupported claim",b=>synchronized(b,"Designed and ran 40 offline cases, producing 900% revenue growth.","implied_outcome","Revenue not in evidence"),"semantic dimension review not passed");
+ test("review blocks legitimate metric with wrong cause",b=>synchronized(b,"Ran 40 offline cases because a new classifier doubled adoption.","causality","40 cases supported; doubling adoption and cause absent"),"semantic dimension review not passed");
+ test("review blocks proposed feature called delivered",b=>{synchronized(b,"Delivered a proposed pricing feature.","lifecycle","E3 is a proposal only");b.output.claims[0].evidence_ids=["E3"];b.output.claims[0].ownership="O1";b.output.claims[0].lifecycle="proposed";b.output.claims[0].metric_refs=[];b.review.claims[0].evidence_ids=["E3"];b.review.claims[0].support=[{evidence_id:"E3",excerpt:"Proposal only"}]},"semantic dimension review not passed");
+ test("review blocks team result as sole individual achievement",b=>synchronized(b,"Personally delivered all 40 cases without collaborators.","ownership","Evidence names a QA partner; exclusive attribution not established"),"semantic dimension review not passed");
  return results;
 }
 const read=n=>JSON.parse(readFileSync(new URL("../evals/fixtures/"+n+".json",import.meta.url),"utf8"));

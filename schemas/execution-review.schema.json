@@ -81,6 +81,72 @@
               "unsupported",
               "uncertain"
             ]
+          },
+          "dimensions": {
+            "type": "object",
+            "properties": {
+              "ownership": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "lifecycle": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "measurement": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "causality": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "implied_outcome": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              }
+            },
+            "required": [
+              "ownership",
+              "scope",
+              "lifecycle",
+              "measurement",
+              "causality",
+              "implied_outcome"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
@@ -88,7 +154,9 @@
           "reviewed_text",
           "evidence_ids",
           "support",
-          "verdict"
+          "verdict",
+          "dimensions",
+          "reason"
         ],
         "additionalProperties": false
       },

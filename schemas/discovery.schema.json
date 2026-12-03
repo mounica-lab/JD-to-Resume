@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "role_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "requirement_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "locator": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "enum": [
+                    "searched",
+                    "unavailable"
+                  ]
+                },
+                "finding": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "blocking": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "source_id",
+                "locator",
+                "status",
+                "finding",
+                "blocking"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "source_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "minItems": 1
+                },
+                "disposition": {
+                  "enum": [
+                    "selected",
+                    "excluded"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "evidence_id",
+                "source_ids",
+                "disposition",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "resolution": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "blocking": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "description",
+                "resolution",
+                "blocking"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "sufficiency": {
+            "enum": [
+              "sufficient",
+              "sufficient_with_gap",
+              "insufficient"
+            ]
+          },
+          "gap": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_review": {
+            "enum": [
+              "pass",
+              "material_omission",
+              "pending"
+            ]
+          },
+          "review_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "requirement_id",
+          "sources",
+          "candidates",
+          "conflicts",
+          "sufficiency",
+          "gap",
+          "coverage_review",
+          "review_reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "role_id",
+    "requirements"
+  ],
+  "additionalProperties": false
+}

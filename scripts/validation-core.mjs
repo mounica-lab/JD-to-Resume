@@ -124,17 +124,44 @@ function validateBundle(bundle,schemas,lenses){
   if(errors.length)return errors;
   return semanticErrors(bundle,lenses);
 }
+function discoveryErrors(discovery,role,evidence,mapping,output){
+ const errors=[],add=m=>errors.push(m),ids=new Set(role.requirements.map(r=>r.id)),ev=new Map(evidence.map(e=>[e.id,e])),mapped=new Map(mapping.matches.map(m=>[m.requirement_id,m]));
+ if(discovery.role_id!==role.role_id)add("discovery role mismatch");
+ if(discovery.requirements.length!==ids.size||!unique(discovery.requirements.map(r=>r.requirement_id))||discovery.requirements.some(r=>!ids.has(r.requirement_id)))add("discovery requirement coverage mismatch");
+ for(const row of discovery.requirements){
+  const label=": "+row.requirement_id;
+  const sources=new Map(row.sources.map(s=>[s.source_id,s]));
+  if(!unique(row.sources.map(s=>s.source_id)))add("duplicate discovery source"+label);
+  if(!row.sources.some(s=>s.status==="searched"))add("no inspected discovery source"+label);
+  if(row.sources.some(s=>s.blocking)||row.conflicts.some(c=>c.blocking)||row.sufficiency==="insufficient")add("blocking evidence discovery gap"+label);
+  if((row.sources.some(s=>s.status==="unavailable")||row.conflicts.length)&&row.sufficiency==="sufficient")add("discovery sufficiency ignores source gaps/conflicts"+label);
+  if(row.sufficiency==="sufficient_with_gap"&&(!row.gap.trim()||/^(none|n\/a|not applicable)$/i.test(row.gap.trim())))add("discovery gap not disclosed"+label);
+  if(row.coverage_review!=="pass"||!row.review_reason.trim())add("discovery coverage review not passed"+label);
+  if(!unique(row.candidates.map(c=>c.evidence_id)))add("duplicate discovery candidate"+label);
+  const known=mapped.get(row.requirement_id)?.evidence_ids??[];
+  if(known.some(i=>!row.candidates.some(c=>c.evidence_id===i)))add("mapped evidence absent from discovery"+label);
+  for(const c of row.candidates){
+   if(!ev.has(c.evidence_id)||!unique(c.source_ids)||c.source_ids.some(i=>sources.get(i)?.status!=="searched"))add("discovery candidate source/evidence unresolved"+label);
+   if(c.disposition==="selected"&&(!known.includes(c.evidence_id)||!output.claims.some(k=>k.evidence_ids.includes(c.evidence_id))))add("selected discovery evidence absent from mapping or final claims"+label);
+   if(!c.reason.trim())add("discovery disposition reason missing"+label);
+  }
+  if(known.length&&!row.candidates.some(c=>c.disposition==="selected")&&row.sufficiency==="sufficient")add("mapped requirement excluded without disclosed gap"+label);
+ }
+ return errors;
+}
 function validateExecution(bundle,schemas,lenses) {
   const errors=[];
   if(!bundle||typeof bundle!=="object"||Array.isArray(bundle))return ["execution must be an object"];
-  const required=["role","evidence","mapping","output","review"];
+  const required=["role","evidence","mapping","output","review","discovery"];
   for(const k of required)if(!Object.hasOwn(bundle,k))errors.push("execution missing "+k);
   for(const k of Object.keys(bundle))if(!required.includes(k))errors.push("unexpected execution record "+k);
   if(errors.length)return errors;
-  const {role,evidence,mapping,output,review}=bundle;
+  const {role,evidence,mapping,output,review,discovery}=bundle;
   errors.push(...validateBundle({role,evidence,mapping,output},schemas,lenses));
   errors.push(...schemaErrors(review,schemas.execution_review,"review"));
+  errors.push(...schemaErrors(discovery,schemas.discovery,"discovery"));
   if(errors.length)return errors;
+  errors.push(...discoveryErrors(discovery,role,evidence,mapping,output));
   const norm=s=>s.replace(/[’‘]/g,"'").replace(/[–—]/g,"-").replace(/-\s*\n\s*(?=[a-z])/g,"").replace(/\s+/g," ").trim();
   const doc=norm(review.document_text);
   if(!doc||doc!==norm(review.reviewed_document_text))errors.push("review not bound to final document text");
@@ -148,6 +175,7 @@ function validateExecution(bundle,schemas,lenses) {
     const r=review.claims.find(x=>x.claim_id===claim.id);
     if(!r)continue;
     if(norm(claim.text)!==norm(r.reviewed_text)||!doc.includes(norm(claim.text)))errors.push("review or final document claim text mismatch: "+claim.id);
+    if(Object.values(r.dimensions).some(v=>v==="unsupported"||v==="uncertain")||!r.reason.trim())errors.push("semantic dimension review not passed: "+claim.id);
     if(r.verdict!=="entailed")errors.push("semantic review not passed: "+claim.id);
     if(!unique(r.evidence_ids)||r.evidence_ids.length!==claim.evidence_ids.length||r.evidence_ids.some(i=>!claim.evidence_ids.includes(i)))errors.push("review evidence coverage mismatch: "+claim.id);
     for(const id of claim.evidence_ids)if(!r.support.some(s=>s.evidence_id===id))errors.push("review lacks source excerpt: "+claim.id);
