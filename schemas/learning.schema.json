@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "classification": {
+      "enum": [
+        "career_fact",
+        "personal_preference",
+        "application_instruction",
+        "conditional_methodology",
+        "system_improvement",
+        "external_feedback",
+        "quality_defect"
+      ]
+    },
+    "scope": {
+      "enum": [
+        "application",
+        "private_user",
+        "public_system"
+      ]
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "component": {
+      "type": "string",
+      "minLength": 1
+    },
+    "existing_rules": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "proposed_change": {
+      "type": "string",
+      "minLength": 1
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+      },
+      "minItems": 0
+    },
+    "approval_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "synthetic_or_sanitized": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "classification",
+    "scope",
+    "source",
+    "authority",
+    "confidence",
+    "component",
+    "existing_rules",
+    "conflicts",
+    "proposed_change",
+    "acceptance_criteria",
+    "status",
+    "supersedes",
+    "approval_revision",
+    "synthetic_or_sanitized"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+{
+  "role_id": "consumer_ai",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "Designed and ran a 40-case offline evaluation and recommended holding release.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "ownership": "O2",
+      "lifecycle": "withheld",
+      "metric_refs": [
+        {
+          "evidence_id": "E1",
+          "metric_id": "M1",
+          "value": 40,
+          "unit": "cases",
+          "kind": "measured",
+          "qualification": "Offline labeled dataset"
+        }
+      ],
+      "causal_claim": false,
+      "causal_support": "Not applicable",
+      "review": "pass"
+    }
+  ],
+  "universal_review": "pass",
+  "adaptive_review": "Partial match; candidate lacks O3 evidence and eligibility remains unknown.",
+  "document_status": "not_run"
+}

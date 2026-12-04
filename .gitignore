@@ -1,0 +1,22 @@
+# Never commit candidate materials (also keep them outside the checkout)
+.env
+.env.*
+!.env.example
+private/
+candidate-data/
+career-evidence/
+applications/
+outputs/
+generated/
+learning/private/
+learning/applications/
+*.pdf
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+__pycache__/
+node_modules/
+.DS_Store

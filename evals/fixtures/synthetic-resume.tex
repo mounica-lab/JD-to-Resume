@@ -1,0 +1,36 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.68in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=*,itemsep=2pt,topsep=3pt,parsep=0pt}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\titlerule]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\pagestyle{empty}
+\newcommand{\role}[3]{\textbf{#1}\hfill #2\\\textit{#3}\par}
+\begin{document}
+{\LARGE\bfseries Synthetic Candidate}\par
+Synthetic City, Example Region
+\section*{Summary}
+Synthetic example for document validation only.
+\section*{Experience}
+\role{Product Lead}{2024}{Synthetic Example Company}
+\begin{itemize}
+\item Designed and ran a 40-case offline evaluation and recommended holding release.
+\item Reviewed synthetic failure cases with a synthetic QA partner.
+\end{itemize}
+\newpage
+\section*{Additional Experience}
+\role{Product Lead}{2023}{Synthetic Example Company}
+\begin{itemize}
+\item Owned discovery and onboarding workstream; implemented the flow without a measured adoption claim.
+\end{itemize}
+\section*{Skills}
+Synthetic document validation fixture; not a real résumé.
+\end{document}

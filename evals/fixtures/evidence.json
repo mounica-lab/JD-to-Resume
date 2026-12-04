@@ -1,0 +1,81 @@
+[
+  {
+    "id": "E1",
+    "context": "Synthetic Example Company, product lead, 2024",
+    "problem": "Model suggestions repeated",
+    "contribution": "Designed and ran offline evaluation; recommended holding release",
+    "mechanism": "Labeled cases, compared classifier outputs and reviewed errors",
+    "collaborators": [
+      "Synthetic QA partner"
+    ],
+    "outcomes": [
+      "Offline evaluation completed; release held"
+    ],
+    "metrics": [
+      {
+        "id": "M1",
+        "value": 40,
+        "unit": "cases",
+        "scope": "Offline labeled synthetic dataset",
+        "period": "Synthetic Q2",
+        "baseline_or_denominator": "40 reviewed cases",
+        "kind": "measured",
+        "source": "Synthetic eval log"
+      }
+    ],
+    "depth": "D3",
+    "ownership": "O2",
+    "source": "Synthetic test record",
+    "verification": "corroborated",
+    "lifecycle": "withheld"
+  },
+  {
+    "id": "E2",
+    "context": "Synthetic Example Company, product lead, 2023",
+    "problem": "Onboarding friction",
+    "contribution": "Owned discovery and onboarding workstream",
+    "mechanism": "Reviewed interviews and designed flow",
+    "collaborators": [
+      "Synthetic design partner"
+    ],
+    "outcomes": [
+      "Flow implemented; no adoption measure"
+    ],
+    "metrics": [],
+    "depth": "D3",
+    "ownership": "O2",
+    "source": "Synthetic project record",
+    "verification": "user_confirmed",
+    "lifecycle": "implemented"
+  },
+  {
+    "id": "E3",
+    "context": "Synthetic Example Company, operations analyst, 2022",
+    "problem": "Service capacity constraints",
+    "contribution": "Contributed to a proposed pricing case",
+    "mechanism": "Modeled capacity",
+    "collaborators": [
+      "Synthetic operations lead"
+    ],
+    "outcomes": [
+      "Proposal only"
+    ],
+    "metrics": [
+      {
+        "id": "M2",
+        "value": 15,
+        "unit": "percent",
+        "scope": "Target capacity increase",
+        "period": "Proposed quarter",
+        "baseline_or_denominator": "Target vs hypothetical baseline",
+        "kind": "target",
+        "source": "Synthetic planning note"
+      }
+    ],
+    "depth": "D2",
+    "ownership": "O1",
+    "source": "Synthetic proposal",
+    "verification": "user_confirmed",
+    "lifecycle": "proposed"
+  }
+]

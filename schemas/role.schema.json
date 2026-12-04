@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "role_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hiring_problem": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "outcome": {
+            "type": "string",
+            "minLength": 1
+          },
+          "importance": {
+            "enum": [
+              1,
+              2,
+              3
+            ]
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "lens": {
+                  "enum": [
+                    "product",
+                    "technical_product",
+                    "ai_evaluation",
+                    "program",
+                    "project_delivery",
+                    "growth_gtm",
+                    "commercial",
+                    "operations",
+                    "customer_solutions",
+                    "quality_risk"
+                  ]
+                },
+                "share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              },
+              "required": [
+                "lens",
+                "share"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "depth": {
+            "enum": [
+              "D0",
+              "D1",
+              "D2",
+              "D3",
+              "D4"
+            ]
+          },
+          "ownership": {
+            "enum": [
+              "O1",
+              "O2",
+              "O3",
+              "O4"
+            ]
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "outcome",
+          "importance",
+          "allocations",
+          "depth",
+          "ownership",
+          "rationale",
+          "confidence"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "product": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "technical_product": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ai_evaluation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "program": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "project_delivery": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "growth_gtm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "commercial": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "operations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "customer_solutions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "quality_risk": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "product",
+        "technical_product",
+        "ai_evaluation",
+        "program",
+        "project_delivery",
+        "growth_gtm",
+        "commercial",
+        "operations",
+        "customer_solutions",
+        "quality_risk"
+      ],
+      "additionalProperties": false
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 0
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "leadership": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scale_complexity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "strategic_judgment": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eligibility": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "met",
+              "not_met",
+              "unknown"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "requirement",
+          "status",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "intersections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lenses": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "product",
+                "technical_product",
+                "ai_evaluation",
+                "program",
+                "project_delivery",
+                "growth_gtm",
+                "commercial",
+                "operations",
+                "customer_solutions",
+                "quality_risk"
+              ]
+            },
+            "minItems": 2
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "lenses",
+          "rationale"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "role_id",
+    "title",
+    "hiring_problem",
+    "requirements",
+    "profile",
+    "assumptions",
+    "confidence",
+    "leadership",
+    "domain",
+    "scale_complexity",
+    "strategic_judgment",
+    "eligibility",
+    "intersections"
+  ],
+  "additionalProperties": false
+}

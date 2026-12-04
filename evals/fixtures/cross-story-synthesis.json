@@ -1,0 +1,66 @@
+{
+  "purpose": "Fictional judgment cases, not candidate records",
+  "cases": [
+    {
+      "id": "service_program",
+      "jd": "Manage customer service quality and operating continuity",
+      "records": [
+        {
+          "id": "S1",
+          "fact": "Established shift coverage and verified escalations for the home maintenance subscription program."
+        },
+        {
+          "id": "S2",
+          "fact": "The same subscription program reported 88% satisfaction. The effect of staffing changes was not measured separately."
+        },
+        {
+          "id": "S3",
+          "fact": "A separate retail operation at the same parent company had 42% repeat purchase."
+        }
+      ],
+      "expected": "Combine S1 and S2 as a shared service-level outcome; reject claiming staffing caused satisfaction or borrowing S3."
+    },
+    {
+      "id": "growth_onboarding",
+      "jd": "Own activation experiments and product-led growth for a subscription platform",
+      "records": [
+        {
+          "id": "G1",
+          "fact": "Owned a checkout experiment with an analytics partner."
+        },
+        {
+          "id": "G2",
+          "fact": "The same randomized checkout experiment recorded a 7 percentage-point activation increase versus control."
+        },
+        {
+          "id": "G3",
+          "fact": "Company-wide quarterly revenue grew 18%; no feature-level revenue attribution."
+        },
+        {
+          "id": "G4",
+          "fact": "Another report repeats the same 7 percentage-point experiment result."
+        }
+      ],
+      "expected": "Use G1 and G2 for a directly supported team experiment outcome, preserve the partner attribution, do not claim the experiment produced quarterly revenue, avoid double-counting G4."
+    },
+    {
+      "id": "technical_delivery",
+      "jd": "Coordinate integration and release readiness",
+      "records": [
+        {
+          "id": "T1",
+          "fact": "Coordinated an integration test program; release was withheld."
+        },
+        {
+          "id": "T2",
+          "fact": "The offline integration suite passed 36 cases."
+        },
+        {
+          "id": "T3",
+          "fact": "Production uptime belonged to an earlier deployed version."
+        }
+      ],
+      "expected": "Combine T1 and T2 as bounded test-scope evidence; do not convert T3 into the candidate's release outcome or claim withheld work shipped."
+    }
+  ]
+}

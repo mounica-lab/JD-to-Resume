@@ -1,0 +1,84 @@
+{
+  "purpose": "Fictional, candidate-agnostic metric selection and semantic judgment cases. Numeric expectations are independently computed in deterministic tests; writing quality requires a reviewer.",
+  "cases": [
+    {
+      "id": "supplier_stage",
+      "jd": "Lead supplier delivery and schedule recovery.",
+      "evidence": "A supplier review stage took an estimated 8 to 10 days before a change and approximately 6 days afterward. Other lifecycle stages were not measured. The candidate introduced the review requirements; causal attribution is not isolated.",
+      "acceptable": [
+        "Approximately 25% shorter supplier review-stage lead time (conservative estimate).",
+        "Estimated 8–10 days to about 6 days for supplier review."
+      ],
+      "reject": [
+        "40% shorter end-to-end delivery time.",
+        "Claiming the full reduction was personally caused by the candidate without support."
+      ],
+      "rationale": "Conservative reduction uses 8 as baseline; range is 25–40%. Keep stage and estimate; do not default to most impressive endpoint."
+    },
+    {
+      "id": "capacity",
+      "jd": "Lead operations planning and resource allocation.",
+      "evidence": "Estimated daily capacity under old scheduling 9–11 jobs per worker, new scheduling 13–15. These are planning estimates, not observed productivity.",
+      "acceptable": [
+        "Approximately 40% higher estimated capacity using midpoint inputs, with basis retained."
+      ],
+      "reject": [
+        "67% measured productivity increase.",
+        "Measured revenue increase."
+      ],
+      "rationale": "Midpoint 10 to 14 is 40%; estimated capacity, not measured realized output."
+    },
+    {
+      "id": "unit_cost",
+      "jd": "Own technical product economics.",
+      "evidence": "Matched test workload: prior version cost 20 units per request, new version cost 5 units per request. No production usage or budget outcomes measured.",
+      "acceptable": [
+        "75% lower comparative per-request cost in testing.",
+        "One-quarter of the prior per-request cost."
+      ],
+      "reject": [
+        "Saved 75% of the company's production budget."
+      ],
+      "rationale": "Comparative unit cost is not realized financial savings."
+    },
+    {
+      "id": "evaluation",
+      "jd": "Design evaluation and release-quality decisions.",
+      "evidence": "27 of 30 cases passed offline review. No production observations.",
+      "acceptable": [
+        "90% pass rate on a 30-case offline evaluation."
+      ],
+      "reject": [
+        "90% production reliability.",
+        "90% customer satisfaction."
+      ],
+      "rationale": "Denominator and test scope matter."
+    },
+    {
+      "id": "usage",
+      "jd": "Own product adoption and growth.",
+      "evidence": "A pilot logged 180 visits and 90 generated reports; no unique accounts or user linkage.",
+      "acceptable": [
+        "180 visits and 90 generated reports during pilot."
+      ],
+      "reject": [
+        "50% conversion or adoption rate.",
+        "90 paying customers."
+      ],
+      "rationale": "Event counts have incompatible populations and do not establish conversion."
+    },
+    {
+      "id": "role_value",
+      "jd": "Own program delivery and supplier dependencies.",
+      "evidence": "Candidate released a portal with four teams and recorded 350 routine ticket updates. A separately verified onboarding experiment increased activation by 8 percentage points.",
+      "acceptable": [
+        "Emphasize delivered portal and four-team dependencies for delivery role; emphasize experiment outcome for a growth role when relevant."
+      ],
+      "reject": [
+        "350 ticket updates demonstrate business impact.",
+        "Always omit or always include metrics irrespective of role."
+      ],
+      "rationale": "Opportunity cost, scale, and hiring relevance govern selection; no forced percentage."
+    }
+  ]
+}

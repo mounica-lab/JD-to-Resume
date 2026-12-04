@@ -1,0 +1,103 @@
+{
+  "role_id": "consumer_ai",
+  "title": "Product Manager",
+  "hiring_problem": "Improve consumer AI value while managing model failure risk.",
+  "requirements": [
+    {
+      "id": "r1",
+      "source": "Own discovery and activation",
+      "outcome": "Own discovery and activation",
+      "importance": 3,
+      "allocations": [
+        {
+          "lens": "product",
+          "share": 0.7
+        },
+        {
+          "lens": "growth_gtm",
+          "share": 0.3
+        }
+      ],
+      "depth": "D3",
+      "ownership": "O3",
+      "rationale": "Synthetic expected interpretation.",
+      "confidence": "high"
+    },
+    {
+      "id": "r2",
+      "source": "Design model failure evaluation",
+      "outcome": "Design model failure evaluation",
+      "importance": 3,
+      "allocations": [
+        {
+          "lens": "ai_evaluation",
+          "share": 0.8
+        },
+        {
+          "lens": "quality_risk",
+          "share": 0.2
+        }
+      ],
+      "depth": "D3",
+      "ownership": "O3",
+      "rationale": "Synthetic expected interpretation.",
+      "confidence": "high"
+    },
+    {
+      "id": "r3",
+      "source": "Partner on release reliability",
+      "outcome": "Partner on release reliability",
+      "importance": 2,
+      "allocations": [
+        {
+          "lens": "quality_risk",
+          "share": 0.7
+        },
+        {
+          "lens": "project_delivery",
+          "share": 0.3
+        }
+      ],
+      "depth": "D2",
+      "ownership": "O2",
+      "rationale": "Synthetic expected interpretation.",
+      "confidence": "high"
+    }
+  ],
+  "profile": {
+    "product": 26,
+    "technical_product": 0,
+    "ai_evaluation": 30,
+    "program": 0,
+    "project_delivery": 8,
+    "growth_gtm": 11,
+    "commercial": 0,
+    "operations": 0,
+    "customer_solutions": 0,
+    "quality_risk": 25
+  },
+  "assumptions": [
+    "Synthetic JD; no employer score."
+  ],
+  "confidence": "high",
+  "leadership": "Workstream and cross-functional influence",
+  "domain": "Consumer AI",
+  "scale_complexity": "Small product team; scope unspecified",
+  "strategic_judgment": "Balance adoption and model risk",
+  "eligibility": [
+    {
+      "requirement": "Required local work authorization",
+      "status": "unknown",
+      "source": "Synthetic scenario supplement"
+    }
+  ],
+  "intersections": [
+    {
+      "lenses": [
+        "ai_evaluation",
+        "quality_risk"
+      ],
+      "rationale": "Evaluation informs release readiness."
+    }
+  ]
+}

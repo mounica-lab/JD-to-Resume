@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "generator_pass": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_pass": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review_mode": {
+      "enum": [
+        "separate_same_model_pass",
+        "independent_model",
+        "human"
+      ]
+    },
+    "document_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewed_document_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coverage": {
+      "enum": [
+        "pass",
+        "fail",
+        "pending"
+      ]
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "reviewed_text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            "minItems": 1
+          },
+          "support": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "excerpt": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "evidence_id",
+                "excerpt"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "verdict": {
+            "enum": [
+              "entailed",
+              "unsupported",
+              "uncertain"
+            ]
+          },
+          "dimensions": {
+            "type": "object",
+            "properties": {
+              "ownership": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "scope": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "lifecycle": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "measurement": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "causality": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              },
+              "implied_outcome": {
+                "enum": [
+                  "supported",
+                  "unsupported",
+                  "uncertain",
+                  "not_applicable"
+                ]
+              }
+            },
+            "required": [
+              "ownership",
+              "scope",
+              "lifecycle",
+              "measurement",
+              "causality",
+              "implied_outcome"
+            ],
+            "additionalProperties": false
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "claim_id",
+          "reviewed_text",
+          "evidence_ids",
+          "support",
+          "verdict",
+          "dimensions",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "eligibility": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "met",
+              "not_met",
+              "unknown"
+            ]
+          },
+          "acknowledgement": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "requirement",
+          "status",
+          "acknowledgement"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "generator_pass",
+    "reviewer_pass",
+    "review_mode",
+    "document_text",
+    "reviewed_document_text",
+    "coverage",
+    "claims",
+    "eligibility"
+  ],
+  "additionalProperties": false
+}
