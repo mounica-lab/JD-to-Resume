@@ -24,6 +24,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends texlive-latex-extra lmodern poppler-utils
+      - name: Configurable editorial punctuation regression
+        run: python3 scripts/test_document_style.py
       - name: Compile and check trusted synthetic résumé
         run: |
-          python3 scripts/validate_document.py evals/fixtures/synthetic-resume.tex --expected-text "Synthetic Candidate" --expected-text "Synthetic Example Company" --expected-text "Owned discovery and onboarding workstream"
+          python3 scripts/validate_document.py evals/fixtures/synthetic-resume.tex --expected-text "Synthetic Candidate" --expected-text "Synthetic Example Company" --expected-text "Owned discovery and onboarding workstream" --forbid-em-dash

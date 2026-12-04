@@ -6,18 +6,38 @@ import shutil
 import subprocess
 import tempfile
 
+EM_DASH_SOURCE = re.compile(r"\u2014|---|\\(?:textemdash|emdash)(?![A-Za-z@])")
+
+
+def check_editorial_punctuation(text, *, source, forbid_em_dash=False):
+    """Apply only the candidate's explicitly enabled punctuation preference."""
+    if not forbid_em_dash:
+        return
+    forbidden = EM_DASH_SOURCE.search(text) if source else "\u2014" in text
+    if forbidden:
+        surface = "LaTeX source" if source else "extracted PDF text"
+        raise ValueError(f"prohibited em dash in {surface}")
+
+
 def run(args, cwd):
     return subprocess.run(args, cwd=cwd, text=True, stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, timeout=90, check=True).stdout
+
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=pathlib.Path)
     p.add_argument("--expected-text", action="append", required=True)
+    p.add_argument("--forbid-em-dash", action="store_true",
+                   help="Enable the user's optional no-em-dash preference for source and PDF text")
     a = p.parse_args()
     source = a.source.read_text(encoding="utf-8")
     if re.search(r"@@[A-Z_]+@@|\b(?:TODO|TBD|PLACEHOLDER)\b", source):
         raise SystemExit("FAIL: unresolved placeholder")
+    try:
+        check_editorial_punctuation(source, source=True, forbid_em_dash=a.forbid_em_dash)
+    except ValueError as e:
+        raise SystemExit("FAIL: " + str(e)) from None
     missing = [t for t in ("pdflatex", "pdfinfo", "pdftotext") if not shutil.which(t)]
     if missing:
         raise SystemExit("NOT RUN: missing " + ", ".join(missing))
@@ -36,6 +56,12 @@ def main():
             raise SystemExit("FAIL: missing expected extractable text")
         if re.search(r"@@[A-Z_]+@@|\b(?:TODO|TBD|PLACEHOLDER)\b", extracted):
             raise SystemExit("FAIL: placeholder in extracted text")
+        try:
+            check_editorial_punctuation(extracted, source=False, forbid_em_dash=a.forbid_em_dash)
+        except ValueError as e:
+            raise SystemExit("FAIL: " + str(e)) from None
+        if a.forbid_em_dash:
+            print("PASS: optional em-dash preference checked in source and extracted PDF text.")
         print("PASS: compiled, exactly two pages, expected text extracted. Visual and ATS review not performed.")
 
 if __name__ == "__main__":

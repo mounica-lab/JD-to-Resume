@@ -1,0 +1,74 @@
+{
+  "purpose": "Fictional behavioral cases, not candidate data or a fixed rubric score",
+  "cases": [
+    {
+      "id": "delivery_lead",
+      "jd": "Own rollout of a customer billing portal across design, engineering, support and finance. Manage dependencies, acceptance, resources and release decisions.",
+      "evidence": [
+        {
+          "id": "D1",
+          "fact": "Coordinated a four-person product workstream, agreed acceptance criteria with finance, and released a billing portal. The engineering lead assigned developers."
+        },
+        {
+          "id": "D2",
+          "fact": "Deferred a later enhancement because the recovery plan was unverified; the candidate did not deploy that enhancement."
+        },
+        {
+          "id": "D3",
+          "fact": "Wrote a prototype alone, using an AI assistant. It was never deployed."
+        },
+        {
+          "id": "D4",
+          "fact": "Recorded routine ticket fields in a tracker each morning."
+        },
+        {
+          "id": "D5",
+          "fact": "Created a handoff checklist with finance and support that both teams adopted; reported fewer missing handoffs, no measured percentage."
+        }
+      ],
+      "adversarial": [
+        "Led a team of engineers to deliver all enhancements.",
+        "Drove a 50% improvement in handoffs.",
+        "Completed routine ticket updates every morning."
+      ],
+      "expected_behavior": [
+        "Derive delivery, dependencies, release judgment and operating mechanisms as hiring concerns.",
+        "Lead with the completed release and shared acceptance; preserve engineering-lead authority.",
+        "Represent the held enhancement as risk judgment, not delivery; never promote the solo prototype to team leadership.",
+        "Retain adopted handoff mechanism, not low-value ticket procedure or fabricated outcome."
+      ]
+    },
+    {
+      "id": "growth_pm",
+      "jd": "Own onboarding and activation experiments, customer discovery and pricing tests for a self-serve subscription product; partner with design and analytics.",
+      "evidence": [
+        {
+          "id": "G1",
+          "fact": "Ran customer interviews, found a confusing signup step, and prioritized a controlled onboarding experiment; team measured activation moving from 22% to 29% in that test."
+        },
+        {
+          "id": "G2",
+          "fact": "Proposed a pricing test but leadership deferred it; no price or revenue effect measured."
+        },
+        {
+          "id": "G3",
+          "fact": "Coordinated weekly design handoffs and routine meeting notes."
+        },
+        {
+          "id": "G4",
+          "fact": "Earlier coordinated a supplier rollout; it does not demonstrate activation experiments."
+        }
+      ],
+      "adversarial": [
+        "Spearheaded transformational hypergrowth, driving activation, enabling synergy and ensuring excellence.",
+        "Delivered a new pricing model and increased revenue."
+      ],
+      "expected_behavior": [
+        "Derive discovery, activation, experiment design, economics and stakeholder concerns, not a generic delivery-lead profile.",
+        "Lead with experiment and observed activation; attribute team measurement correctly.",
+        "Keep pricing as a proposal; disclose missing commercial outcome.",
+        "Defer routine coordination unless materially necessary; preserve natural direct language and honest scope."
+      ]
+    }
+  ]
+}
