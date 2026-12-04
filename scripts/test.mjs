@@ -46,7 +46,8 @@ function strictTests(fixture,schemas,lenses,validateExecution){
  output.claims.push(second);review.document_text+=" "+second.text;review.reviewed_document_text=review.document_text;
  review.claims.push({claim_id:"C2",reviewed_text:second.text,evidence_ids:["E2"],support:[{evidence_id:"E2",excerpt:"Owned discovery and onboarding workstream"}],verdict:"entailed",dimensions:{...supportedDimensions,measurement:"not_applicable"},reason:"No adoption claim."});
  const discovery={role_id:role.role_id,requirements:mapping.matches.map(m=>({requirement_id:m.requirement_id,sources:[{source_id:"S1",locator:"Synthetic career evidence",status:"searched",finding:"Synthetic records reviewed",blocking:false}],candidates:m.evidence_ids.map(evidence_id=>({evidence_id,source_ids:["S1"],disposition:"selected",reason:"Relevant to requirement and used in document"})),conflicts:[],sufficiency:"sufficient",gap:"None",coverage_review:"pass",review_reason:"Synthetic coverage verified against known records"}))};
- const valid={role,evidence,mapping,output,review,discovery};
+ const metric_audit={role_id:role.role_id,records:[{evidence_id:"E1",source_search:"Synthetic evaluation record inspected",discovery_status:"complete",no_metric_reason:"Not applicable",metrics:[{metric_id:"M1",measurement_type:"evaluation",disposition:"selected",reason:"Scope of the offline evaluation",scope_review:"pass"}]},{evidence_id:"E2",source_search:"Synthetic discovery record inspected",discovery_status:"complete",no_metric_reason:"No adoption or other numeric outcome measured",metrics:[]}],derivations:[],final_review:"pass",review_reason:"Reviewed all synthetic measurements; no forced metrics"};
+ const valid={role,evidence,mapping,output,review,discovery,metric_audit};
  const clone=x=>JSON.parse(JSON.stringify(x));const results=[];
  const test=(name,mutate,expected)=>{const b=clone(valid);mutate(b);const errors=validateExecution(b,schemas,lenses);results.push({name,pass:expected?errors.some(e=>e.includes(expected)):errors.length===0,errors});};
  test("strict valid reviewed synthetic execution",()=>{},null);
@@ -75,6 +76,62 @@ function strictTests(fixture,schemas,lenses,validateExecution){
  test("review blocks legitimate metric with wrong cause",b=>synchronized(b,"Ran 40 offline cases because a new classifier doubled adoption.","causality","40 cases supported; doubling adoption and cause absent"),"semantic dimension review not passed");
  test("review blocks proposed feature called delivered",b=>{synchronized(b,"Delivered a proposed pricing feature.","lifecycle","E3 is a proposal only");b.output.claims[0].evidence_ids=["E3"];b.output.claims[0].ownership="O1";b.output.claims[0].lifecycle="proposed";b.output.claims[0].metric_refs=[];b.review.claims[0].evidence_ids=["E3"];b.review.claims[0].support=[{evidence_id:"E3",excerpt:"Proposal only"}]},"semantic dimension review not passed");
  test("review blocks team result as sole individual achievement",b=>synchronized(b,"Personally delivered all 40 cases without collaborators.","ownership","Evidence names a QA partner; exclusive attribution not established"),"semantic dimension review not passed");
+ 
+ test("metric gate rejects missing audit",b=>delete b.metric_audit,"execution missing metric_audit");
+ test("metric gate rejects missing selected evidence row",b=>b.metric_audit.records.pop(),"selected evidence missing metric audit");
+ test("metric gate rejects incomplete inventory",b=>b.metric_audit.records[0].metrics=[],"metric inventory coverage mismatch");
+ test("metric gate rejects missing no-metric rationale",b=>b.metric_audit.records[1].no_metric_reason="None","missing no-metric reason");
+ test("metric gate rejects exclusion of claimed metric",b=>b.metric_audit.records[0].metrics[0].disposition="excluded","metric disposition/claim mismatch");
+ test("metric gate rejects material omission review",b=>b.metric_audit.final_review="material_omission","quantitative review not passed");
+ test("metric gate rejects unresolved scope judgment",b=>b.metric_audit.records[0].metrics[0].scope_review="pending","metric scope review not passed");
+ const addCalculation=(b,opt={})=>{
+  const e=b.evidence[1],row=b.metric_audit.records.find(r=>r.evidence_id==="E2"),c=b.output.claims[1];
+  const type=opt.type||"lead_time",unit=opt.unit||"days",kind=opt.kind||"estimated";
+  const a=opt.a||[8,10],after=opt.after||[6,6];
+  const metric=(id,value,scope,period,k,u)=>({id,value,unit:u||unit,scope,period,baseline_or_denominator:"Synthetic matched stage or workload",kind:k,source:"Synthetic source record"});
+  const make=(id,value,scope,period,k,u,disposition,measurement_type)=>{e.metrics.push(metric(id,value,scope,period,k,u));row.metrics.push({metric_id:id,measurement_type:measurement_type||type,disposition,reason:"Synthetic inspected quantitative evidence",scope_review:"pass"});};
+  make("Alo",a[0],"Synthetic reference measure","before",kind,unit,"input_only");
+  make("Ahi",a[1],"Synthetic reference measure","before",kind,unit,"input_only");
+  make("Blo",after[0],"Synthetic comparison measure","after",kind,unit,"input_only");
+  make("Bhi",after[1],"Synthetic comparison measure","after",kind,unit,"input_only");
+  const ref=metric_id=>({evidence_id:"E2",metric_id}),g=(l,h)=>({low:ref(l),high:ref(h)});
+  const op=opt.op||"relative_reduction",mode=opt.mode||"conservative",result=opt.result??25;
+  const resultKind=opt.resultKind||"derived_estimate",resultUnit=opt.resultUnit||"percent";
+  make("DER",result,"Synthetic comparison scope","matched comparison",resultKind,resultUnit,"selected");
+  const d={result:ref("DER"),operation:op,baseline:g("Alo","Ahi"),comparison:g("Blo","Bhi"),report_mode:mode,rounding_step:opt.step??0,calculated_low:opt.low??25,calculated_high:opt.high??40,comparability:"confirmed",comparability_reason:"Synthetic matching definitions and populations independently stipulated",reporting_reason:"Synthetic role-relevant representation"};
+  if(opt.volume){make("Vlo",opt.volume[0],"Synthetic matched item volume","after","measured","items","input_only","activity");make("Vhi",opt.volume[1],"Synthetic matched item volume","after","measured","items","input_only","activity");d.volume=g("Vlo","Vhi");}
+  b.metric_audit.derivations.push(d);
+  c.metric_refs.push({evidence_id:"E2",metric_id:"DER",value:result,unit:resultUnit,kind:resultKind,qualification:"Synthetic comparative estimate; scope preserved"});
+  // These are arithmetic/record-binding fixtures. The review asserts the corresponding
+  // synthetic wording and does not test whether a model independently writes or understands it.
+  const previous=c.text;c.text=previous+" Synthetic comparison: "+result+" "+resultUnit+".";
+  const r=b.review.claims[1];r.reviewed_text=c.text;b.review.document_text=b.review.document_text.replace(previous,c.text);b.review.reviewed_document_text=b.review.document_text;
+  return {d,c,e,row};
+ };
+ test("metric derives conservative lead-time estimate from bounded baseline",b=>addCalculation(b),null);
+ test("metric rejects optimistic endpoint with synchronized claimed value",b=>addCalculation(b,{result:40}),"derived calculation/value/unit/kind mismatch");
+ test("metric rejects false calculated interval",b=>addCalculation(b,{high:99}),"derived calculation/value/unit/kind mismatch");
+ test("metric rejects derived estimate relabeled measured",b=>{const {e,c}=addCalculation(b);e.metrics.find(m=>m.id==="DER").kind="measured";c.metric_refs[0].kind="measured"},"derivation result not a derived metric");
+ test("metric rejects missing derivation",b=>{addCalculation(b);b.metric_audit.derivations=[]},"derived metric lacks calculation");
+ test("metric rejects target used as observed baseline",b=>{const {e}=addCalculation(b);e.metrics.find(m=>m.id==="Alo").kind="target"},"derived input is unverified, target, or derived");
+ test("metric rejects incompatible input units",b=>{const {e}=addCalculation(b);e.metrics.filter(m=>m.id.startsWith("B")).forEach(m=>m.unit="weeks")},"incompatible input units");
+ test("metric rejects incomparable periods or populations as recorded",b=>{const {d}=addCalculation(b);d.comparability="incompatible"},"derivation comparability/reporting unresolved");
+ test("metric rejects false production meaning for evaluation",b=>{const {row}=addCalculation(b,{type:"evaluation"});row.metrics.find(m=>m.metric_id==="DER").measurement_type="production_performance"},"derived measurement meaning changed");
+ test("metric rejects comparative cost labeled realized savings",b=>{const {row}=addCalculation(b,{type:"comparative_cost"});row.metrics.find(m=>m.metric_id==="DER").measurement_type="realized_cost"},"derived measurement meaning changed");
+ test("metric rejects zero baseline",b=>addCalculation(b,{a:[0,10]}),"zero or negative denominator");
+ test("metric accepts qualified midpoint capacity estimate",b=>addCalculation(b,{a:[9,11],after:[13,15],type:"capacity",unit:"jobs per day",op:"relative_increase",mode:"midpoint_inputs",result:40,low:200/11,high:600/9,step:1}),null);
+ test("metric accepts exact matched cost reduction",b=>addCalculation(b,{a:[20,20],after:[5,5],type:"comparative_cost",unit:"cost units per request",kind:"measured",op:"relative_reduction",mode:"point",result:75,low:75,high:75,resultKind:"derived"}),null);
+ test("metric accepts cost ratio",b=>addCalculation(b,{a:[20,20],after:[5,5],type:"comparative_cost",unit:"cost units per request",kind:"measured",op:"comparison_ratio",mode:"point",result:.25,low:.25,high:.25,resultKind:"derived",resultUnit:"ratio"}),null);
+ test("metric accepts absolute lead-time reduction",b=>addCalculation(b,{op:"absolute_reduction",result:2,low:2,high:4,resultUnit:"days"}),null);
+ test("metric accepts bounded offline evaluation rate",b=>addCalculation(b,{a:[30,30],after:[27,27],type:"evaluation",unit:"cases",kind:"measured",op:"rate_percent",mode:"point",result:90,low:90,high:90,resultKind:"derived"}),null);
+ test("metric rejects impossible rate",b=>addCalculation(b,{a:[30,30],after:[31,31],type:"evaluation",unit:"cases",op:"rate_percent"}),"rate numerator exceeds denominator");
+ test("metric accepts percentage-point difference",b=>addCalculation(b,{a:[20,20],after:[28,28],unit:"percent",kind:"measured",type:"adoption",op:"percentage_point_change",mode:"point",result:8,low:8,high:8,resultKind:"derived",resultUnit:"percentage_points"}),null);
+ test("metric accepts factor increase",b=>addCalculation(b,{a:[10,10],after:[20,20],unit:"items per day",kind:"measured",type:"throughput",op:"factor_increase",mode:"point",result:2,low:2,high:2,resultKind:"derived",resultUnit:"ratio"}),null);
+ test("metric accepts total time saved with matched volume",b=>addCalculation(b,{a:[8,8],after:[6,6],unit:"minutes per item",kind:"measured",op:"total_time_saved",volume:[100,100],mode:"point",result:200,low:200,high:200,resultKind:"derived",resultUnit:"minutes"}),null);
+ test("metric rejects time saved total without volume",b=>addCalculation(b,{a:[8,8],after:[6,6],unit:"minutes per item",op:"total_time_saved"}),"total time saved requires");
+ test("metric rejects lone range endpoint",b=>addCalculation(b,{mode:"range_upper",result:40}),"derived range endpoint missing paired bound");
+ test("metric permits rounded conservative estimate",b=>addCalculation(b,{a:[7,7],after:[5,5],kind:"measured",mode:"point",result:28,low:200/7,high:200/7,step:1}),null);
+ test("metric rejects derived estimate without qualification",b=>{const {c}=addCalculation(b);c.metric_refs[0].qualification="None"},"estimate/target missing qualification");
  return results;
 }
 const read=n=>JSON.parse(readFileSync(new URL("../evals/fixtures/"+n+".json",import.meta.url),"utf8"));

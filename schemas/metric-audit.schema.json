@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "role_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "source_search": {
+            "type": "string",
+            "minLength": 1
+          },
+          "discovery_status": {
+            "enum": [
+              "complete",
+              "insufficient"
+            ]
+          },
+          "no_metric_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "measurement_type": {
+                  "enum": [
+                    "lead_time",
+                    "throughput",
+                    "capacity",
+                    "comparative_cost",
+                    "realized_cost",
+                    "evaluation",
+                    "production_performance",
+                    "usage",
+                    "adoption",
+                    "organizational_scale",
+                    "activity",
+                    "business_outcome",
+                    "other"
+                  ]
+                },
+                "disposition": {
+                  "enum": [
+                    "selected",
+                    "input_only",
+                    "excluded"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "scope_review": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "pending"
+                  ]
+                }
+              },
+              "required": [
+                "metric_id",
+                "measurement_type",
+                "disposition",
+                "reason",
+                "scope_review"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "evidence_id",
+          "source_search",
+          "discovery_status",
+          "no_metric_reason",
+          "metrics"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "derivations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "object",
+            "properties": {
+              "evidence_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              },
+              "metric_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+              }
+            },
+            "required": [
+              "evidence_id",
+              "metric_id"
+            ],
+            "additionalProperties": false
+          },
+          "operation": {
+            "enum": [
+              "relative_increase",
+              "relative_reduction",
+              "absolute_increase",
+              "absolute_reduction",
+              "factor_increase",
+              "comparison_ratio",
+              "rate_percent",
+              "percentage_point_change",
+              "total_time_saved"
+            ]
+          },
+          "baseline": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "metric_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "metric_id"
+                ],
+                "additionalProperties": false
+              },
+              "high": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "metric_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "metric_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "low",
+              "high"
+            ],
+            "additionalProperties": false
+          },
+          "comparison": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "metric_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "metric_id"
+                ],
+                "additionalProperties": false
+              },
+              "high": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "metric_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "metric_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "low",
+              "high"
+            ],
+            "additionalProperties": false
+          },
+          "volume": {
+            "type": "object",
+            "properties": {
+              "low": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "metric_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "metric_id"
+                ],
+                "additionalProperties": false
+              },
+              "high": {
+                "type": "object",
+                "properties": {
+                  "evidence_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  },
+                  "metric_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                  }
+                },
+                "required": [
+                  "evidence_id",
+                  "metric_id"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "low",
+              "high"
+            ],
+            "additionalProperties": false
+          },
+          "report_mode": {
+            "enum": [
+              "point",
+              "conservative",
+              "midpoint_inputs",
+              "range_lower",
+              "range_upper"
+            ]
+          },
+          "rounding_step": {
+            "type": "number",
+            "minimum": 0
+          },
+          "calculated_low": {
+            "type": "number"
+          },
+          "calculated_high": {
+            "type": "number"
+          },
+          "comparability": {
+            "enum": [
+              "confirmed",
+              "unknown",
+              "incompatible"
+            ]
+          },
+          "comparability_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reporting_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "result",
+          "operation",
+          "baseline",
+          "comparison",
+          "report_mode",
+          "rounding_step",
+          "calculated_low",
+          "calculated_high",
+          "comparability",
+          "comparability_reason",
+          "reporting_reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "final_review": {
+      "enum": [
+        "pass",
+        "material_omission",
+        "unsupported",
+        "pending"
+      ]
+    },
+    "review_reason": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "role_id",
+    "records",
+    "derivations",
+    "final_review",
+    "review_reason"
+  ],
+  "additionalProperties": false
+}

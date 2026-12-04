@@ -98,7 +98,7 @@ function semanticErrors(bundle,lenses){
         for(const mr of c.metric_refs){
           const e=index.get(mr.evidence_id),m=e?.metrics.find(x=>x.id===mr.metric_id);
           if(!c.evidence_ids.includes(mr.evidence_id)||!m||m.value!==mr.value||m.unit!==mr.unit||m.kind!==mr.kind)add("metric provenance/value mismatch");
-          if(mr.kind==="target"||mr.kind==="estimated"){if(!mr.qualification.trim()||/^(none|n\/a|not applicable)$/i.test(mr.qualification.trim()))add("estimate/target missing qualification");}
+          if(mr.kind==="target"||mr.kind==="estimated"||mr.kind==="derived_estimate"){if(!mr.qualification.trim()||/^(none|n\/a|not applicable)$/i.test(mr.qualification.trim()))add("estimate/target missing qualification");}
         }
       }
     }
@@ -149,19 +149,141 @@ function discoveryErrors(discovery,role,evidence,mapping,output){
  }
  return errors;
 }
+function calculateMetric(d,resolve){
+ const a=resolve(d.baseline),b=resolve(d.comparison),v=d.volume?resolve(d.volume):null;
+ const fail=msg=>{throw Error(msg)};
+ if(!a||!b)fail("unresolved raw metric input");
+ if(a.unit!==b.unit)fail("incompatible input units");
+ if(a.type!==b.type)fail("incompatible measurement meaning");
+ if(a.lo<0||b.lo<0||v?.lo<0)fail("negative input outside supported calculation contract");
+ if(d.operation==="total_time_saved"){
+  if(!v||!["lead_time","other"].includes(a.type)||!a.unit.endsWith(" per item")||!["seconds per item","minutes per item","hours per item","days per item"].includes(a.unit)||v.unit!=="items")fail("total time saved requires time per item and matched item volume");
+ }else if(v)fail("unexpected volume input");
+ const denominatorOps=["relative_increase","relative_reduction","factor_increase","comparison_ratio","rate_percent"];
+ if(denominatorOps.includes(d.operation)&&a.lo<=0)fail("zero or negative denominator");
+ if(d.operation==="rate_percent"&&b.hi>a.lo)fail("rate numerator exceeds denominator");
+ if(d.operation==="percentage_point_change"&&(a.unit!=="percent"||a.hi>100||b.hi>100))fail("percentage-point change requires rates in percent");
+ if(d.operation==="rate_percent"&&["percent","percentage_points","ratio"].includes(a.unit))fail("rate requires compatible counts, not percentages or ratios");
+ const formula=(x,y,z)=>{
+  switch(d.operation){
+   case "relative_increase":return (y-x)/x*100;
+   case "relative_reduction":return (x-y)/x*100;
+   case "absolute_increase":return y-x;
+   case "absolute_reduction":return x-y;
+   case "factor_increase":case "comparison_ratio":return y/x;
+   case "rate_percent":return y/x*100;
+   case "percentage_point_change":return y-x;
+   case "total_time_saved":return (x-y)*z;
+   default:fail("unknown operation");
+  }
+ };
+ const corners=[a.lo,a.hi].flatMap(x=>[b.lo,b.hi].flatMap(y=>(v?[v.lo,v.hi]:[1]).map(z=>formula(x,y,z))));
+ const low=Math.min(...corners),high=Math.max(...corners);
+ if(!Number.isFinite(low)||!Number.isFinite(high))fail("nonfinite calculation");
+ if(["relative_increase","relative_reduction","absolute_increase","absolute_reduction","total_time_saved","percentage_point_change"].includes(d.operation)&&low<0)fail("range does not establish claimed improvement direction");
+ if(d.operation==="factor_increase"&&low<1)fail("range does not establish factor increase");
+ const ranged=a.lo!==a.hi||b.lo!==b.hi||!!(v&&v.lo!==v.hi);
+ let value;
+ switch(d.report_mode){
+  case "point":if(ranged)fail("point calculation requires point inputs");value=low;break;
+  case "conservative":value=d.operation==="comparison_ratio"?high:low;break;
+  case "midpoint_inputs":value=formula((a.lo+a.hi)/2,(b.lo+b.hi)/2,v?(v.lo+v.hi)/2:1);break;
+  case "range_lower":value=low;break;
+  case "range_upper":value=high;break;
+  default:fail("unknown reporting mode");
+ }
+ const unrounded=value,step=d.rounding_step;
+ if(step>0){
+  // Round outward for a stated range; otherwise do not increase a claimed benefit.
+  const upper=d.report_mode==="range_upper"||(d.report_mode!=="range_lower"&&d.operation==="comparison_ratio");
+  const scaled=value/step;if(!Number.isFinite(scaled))fail("invalid rounding precision");
+  value=(upper?Math.ceil(scaled-1e-10):Math.floor(scaled+1e-10))*step;
+  if(Math.abs(value)<1e-12)value=0;
+ }
+ const approximate=a.estimated||b.estimated||!!v?.estimated||ranged||Math.abs(value-unrounded)>1e-9;
+ const unit=["relative_increase","relative_reduction","rate_percent"].includes(d.operation)?"percent":d.operation==="percentage_point_change"?"percentage_points":["factor_increase","comparison_ratio"].includes(d.operation)?"ratio":d.operation==="total_time_saved"?a.unit.slice(0,-9):a.unit;
+ return {low,high,value,unit,kind:approximate?"derived_estimate":"derived",type:a.type};
+}
+function metricAuditErrors(audit,role,evidence,mapping,output,discovery){
+ const errors=[],add=m=>errors.push(m),ek=new Map(evidence.map(e=>[e.id,e]));
+ const key=r=>r.evidence_id+":"+r.metric_id,near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(a),Math.abs(b));
+ const derived=m=>m&&["derived","derived_estimate"].includes(m.kind),verified=e=>e&&["user_confirmed","corroborated"].includes(e.verification);
+ const entries=new Map(),rows=new Set(),used=new Set(output.claims.flatMap(c=>c.metric_refs.map(key))),inputs=new Set(),derivations=new Map();
+ if(audit.role_id!==role.role_id)add("metric audit role mismatch");
+ if(audit.final_review!=="pass"||!audit.review_reason.trim())add("quantitative review not passed");
+ const selected=new Set([...output.claims.flatMap(c=>c.evidence_ids),...mapping.stories.map(s=>s.evidence_id),...discovery.requirements.flatMap(r=>r.candidates.filter(c=>c.disposition==="selected").map(c=>c.evidence_id))]);
+ for(const row of audit.records){
+  const e=ek.get(row.evidence_id);
+  if(rows.has(row.evidence_id))add("duplicate metric audit evidence row");rows.add(row.evidence_id);
+  if(!e){add("metric audit evidence unresolved");continue}
+  if(row.discovery_status!=="complete"||!row.source_search.trim())add("metric discovery incomplete: "+row.evidence_id);
+  if(!e.metrics.length&&(!row.no_metric_reason.trim()||/^(none|n\/a|not applicable)$/i.test(row.no_metric_reason.trim())))add("missing no-metric reason: "+row.evidence_id);
+  if(row.metrics.length!==e.metrics.length||!unique(row.metrics.map(m=>m.metric_id))||e.metrics.some(m=>!row.metrics.some(x=>x.metric_id===m.id)))add("metric inventory coverage mismatch: "+row.evidence_id);
+  for(const item of row.metrics){
+   const m=e.metrics.find(x=>x.id===item.metric_id),k=row.evidence_id+":"+item.metric_id;
+   if(!m){add("metric audit record unresolved: "+k);continue}
+   entries.set(k,{item,m,e});
+   if(!item.reason.trim())add("metric selection reason missing: "+k);
+   if(item.scope_review!=="pass")add("metric scope review not passed: "+k);
+   if((item.disposition==="selected")!==used.has(k))add("metric disposition/claim mismatch: "+k);
+   if(item.disposition==="selected"&&!verified(e))add("selected metric evidence not verified: "+k);
+  }
+ }
+ for(const id of selected)if(!rows.has(id))add("selected evidence missing metric audit: "+id);
+ for(const k of used)if(!entries.has(k))add("claim metric absent from audit: "+k);
+ // Raw intervals must resolve to independently sourced, non-target observations with matching
+ // definitions within the interval. Across baseline/comparison, comparability remains a reviewed judgment.
+ const resolve=g=>{
+  const l=entries.get(key(g.low)),h=entries.get(key(g.high));
+  if(!l||!h)throw Error("unresolved raw metric input");
+  for(const z of [l,h])if(!verified(z.e)||derived(z.m)||z.m.kind==="target"||z.item.scope_review!=="pass")throw Error("derived input is unverified, target, or derived");
+  if(l.m.unit!==h.m.unit||l.item.measurement_type!==h.item.measurement_type||l.m.scope!==h.m.scope||l.m.period!==h.m.period||l.m.baseline_or_denominator!==h.m.baseline_or_denominator||l.m.value>h.m.value)throw Error("inconsistent source interval");
+  for(const r of [g.low,g.high])inputs.add(key(r));
+  return {lo:l.m.value,hi:h.m.value,unit:l.m.unit,type:l.item.measurement_type,estimated:l.m.kind==="estimated"||h.m.kind==="estimated"};
+ };
+ for(const d of audit.derivations){
+  const k=key(d.result),target=entries.get(k);
+  if(derivations.has(k)){add("duplicate metric derivation: "+k);continue}
+  derivations.set(k,d);
+  if(!target||!derived(target.m)){add("derivation result not a derived metric: "+k);continue}
+  if(d.comparability!=="confirmed"||!d.comparability_reason.trim()||!d.reporting_reason.trim()){add("derivation comparability/reporting unresolved: "+k);continue}
+  try{
+   const got=calculateMetric(d,resolve);
+   if(!near(d.calculated_low,got.low)||!near(d.calculated_high,got.high)||!near(target.m.value,got.value)||target.m.unit!==got.unit||target.m.kind!==got.kind)add("derived calculation/value/unit/kind mismatch: "+k);
+   if(target.item.measurement_type!==got.type)add("derived measurement meaning changed: "+k);
+  }catch(e){add(e.message+": "+k)}
+ }
+ for(const [k,z] of entries){
+  if(derived(z.m)&&!derivations.has(k))add("derived metric lacks calculation: "+k);
+  if(z.item.disposition==="input_only"&&!inputs.has(k))add("unused input-only metric: "+k);
+  if(z.item.disposition==="excluded"&&inputs.has(k))add("used calculation input marked excluded: "+k);
+ }
+ // An interval endpoint is not a standalone estimate. Require both endpoints in the same claim.
+ // A single rounded/conservative point is allowed when its rationale and approximation are preserved.
+ for(const [k,d] of derivations){
+  if(!used.has(k)||!["range_lower","range_upper"].includes(d.report_mode))continue;
+  const signature=x=>JSON.stringify([x.operation,x.baseline,x.comparison,x.volume??null]);
+  const opposite=d.report_mode==="range_lower"?"range_upper":"range_lower";
+  const pair=[...derivations].find(([other,x])=>used.has(other)&&x.report_mode===opposite&&signature(x)===signature(d));
+  if(!pair||output.claims.some(c=>c.metric_refs.some(r=>key(r)===k)&&!c.metric_refs.some(r=>key(r)===pair[0])))add("derived range endpoint missing paired bound: "+k);
+ }
+ return errors;
+}
 function validateExecution(bundle,schemas,lenses) {
   const errors=[];
   if(!bundle||typeof bundle!=="object"||Array.isArray(bundle))return ["execution must be an object"];
-  const required=["role","evidence","mapping","output","review","discovery"];
+  const required=["role","evidence","mapping","output","review","discovery","metric_audit"];
   for(const k of required)if(!Object.hasOwn(bundle,k))errors.push("execution missing "+k);
   for(const k of Object.keys(bundle))if(!required.includes(k))errors.push("unexpected execution record "+k);
   if(errors.length)return errors;
-  const {role,evidence,mapping,output,review,discovery}=bundle;
+  const {role,evidence,mapping,output,review,discovery,metric_audit}=bundle;
   errors.push(...validateBundle({role,evidence,mapping,output},schemas,lenses));
   errors.push(...schemaErrors(review,schemas.execution_review,"review"));
   errors.push(...schemaErrors(discovery,schemas.discovery,"discovery"));
+  errors.push(...schemaErrors(metric_audit,schemas.metric_audit,"metric_audit"));
   if(errors.length)return errors;
   errors.push(...discoveryErrors(discovery,role,evidence,mapping,output));
+  errors.push(...metricAuditErrors(metric_audit,role,evidence,mapping,output,discovery));
   const norm=s=>s.replace(/[’‘]/g,"'").replace(/[–—]/g,"-").replace(/-\s*\n\s*(?=[a-z])/g,"").replace(/\s+/g," ").trim();
   const doc=norm(review.document_text);
   if(!doc||doc!==norm(review.reviewed_document_text))errors.push("review not bound to final document text");

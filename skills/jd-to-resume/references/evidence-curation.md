@@ -2,7 +2,7 @@
 
 The private career record is authoritative; retrieve authorized source IDs, not merely recollections. Evidence can be user-confirmed, corroborated, or unverified. Unverified or contradictory claims cannot be presented as established facts. A résumé is a lead for retrieval, not verification.
 
-For each story, capture project/employment, problem, contribution, mechanism/decision, collaborators, outcomes, metrics (value, unit, denominator/baseline/window/population or a justified not-applicable explanation), ownership, depth, source, verification and lifecycle. For each metric distinguish measured/estimated/target; estimates require explicit qualification, targets are not results.
+For each story, capture project/employment, problem, contribution, mechanism/decision, collaborators, outcomes, metrics (value, unit, denominator/baseline/window/population or a justified not-applicable explanation), ownership, depth, source, verification and lifecycle. For each metric distinguish directly measured, estimated, target, exact derived calculation and derived estimate. Follow metric-intelligence.md before writing. Preserve original observations alongside calculations; estimates require explicit qualification and targets are not results.
 
 Map requirements individually: direct = demonstrated in relevant context; transferable = analogous capability with context gap; partial = some facets supported; missing = no support. Compare required and demonstrated depth/ownership, and state any unresolved gaps. Do not collapse one kind of match into another.
 

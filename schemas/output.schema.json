@@ -71,7 +71,9 @@
                   "enum": [
                     "measured",
                     "estimated",
-                    "target"
+                    "target",
+                    "derived",
+                    "derived_estimate"
                   ]
                 },
                 "qualification": {
