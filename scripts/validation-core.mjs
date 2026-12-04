@@ -150,12 +150,15 @@ function discoveryErrors(discovery,role,evidence,mapping,output){
  return errors;
 }
 function calculateMetric(d,resolve){
- const a=resolve(d.baseline),b=resolve(d.comparison),v=d.volume?resolve(d.volume):null;
+ const a=resolve(d.baseline),v=d.volume?resolve(d.volume):null;
+ const unary=["ratio_to_reduction","ratio_to_percent"].includes(d.operation);
+ const b=d.comparison?resolve(d.comparison):null;
  const fail=msg=>{throw Error(msg)};
- if(!a||!b)fail("unresolved raw metric input");
- if(a.unit!==b.unit)fail("incompatible input units");
- if(a.type!==b.type)fail("incompatible measurement meaning");
- if(a.lo<0||b.lo<0||v?.lo<0)fail("negative input outside supported calculation contract");
+ if(!a||(!unary&&!b))fail("unresolved raw metric input");
+ if(unary){if(b||v||a.unit!=="ratio"||a.lo<0||a.hi>1)fail("ratio conversion requires one bounded fraction in [0,1]");}
+ else if(a.unit!==b.unit)fail("incompatible input units");
+ else if(a.type!==b.type)fail("incompatible measurement meaning");
+ if(a.lo<0||b?.lo<0||v?.lo<0)fail("negative input outside supported calculation contract");
  if(d.operation==="total_time_saved"){
   if(!v||!["lead_time","other"].includes(a.type)||!a.unit.endsWith(" per item")||!["seconds per item","minutes per item","hours per item","days per item"].includes(a.unit)||v.unit!=="items")fail("total time saved requires time per item and matched item volume");
  }else if(v)fail("unexpected volume input");
@@ -166,6 +169,8 @@ function calculateMetric(d,resolve){
  if(d.operation==="rate_percent"&&["percent","percentage_points","ratio"].includes(a.unit))fail("rate requires compatible counts, not percentages or ratios");
  const formula=(x,y,z)=>{
   switch(d.operation){
+   case "ratio_to_reduction":return (1-x)*100;
+   case "ratio_to_percent":return x*100;
    case "relative_increase":return (y-x)/x*100;
    case "relative_reduction":return (x-y)/x*100;
    case "absolute_increase":return y-x;
@@ -177,17 +182,17 @@ function calculateMetric(d,resolve){
    default:fail("unknown operation");
   }
  };
- const corners=[a.lo,a.hi].flatMap(x=>[b.lo,b.hi].flatMap(y=>(v?[v.lo,v.hi]:[1]).map(z=>formula(x,y,z))));
+ const corners=[a.lo,a.hi].flatMap(x=>(b?[b.lo,b.hi]:[0]).flatMap(y=>(v?[v.lo,v.hi]:[1]).map(z=>formula(x,y,z))));
  const low=Math.min(...corners),high=Math.max(...corners);
  if(!Number.isFinite(low)||!Number.isFinite(high))fail("nonfinite calculation");
  if(["relative_increase","relative_reduction","absolute_increase","absolute_reduction","total_time_saved","percentage_point_change"].includes(d.operation)&&low<0)fail("range does not establish claimed improvement direction");
  if(d.operation==="factor_increase"&&low<1)fail("range does not establish factor increase");
- const ranged=a.lo!==a.hi||b.lo!==b.hi||!!(v&&v.lo!==v.hi);
+ const ranged=a.lo!==a.hi||!!(b&&b.lo!==b.hi)||!!(v&&v.lo!==v.hi);
  let value;
  switch(d.report_mode){
   case "point":if(ranged)fail("point calculation requires point inputs");value=low;break;
   case "conservative":value=d.operation==="comparison_ratio"?high:low;break;
-  case "midpoint_inputs":value=formula((a.lo+a.hi)/2,(b.lo+b.hi)/2,v?(v.lo+v.hi)/2:1);break;
+  case "midpoint_inputs":value=formula((a.lo+a.hi)/2,b?(b.lo+b.hi)/2:0,v?(v.lo+v.hi)/2:1);break;
   case "range_lower":value=low;break;
   case "range_upper":value=high;break;
   default:fail("unknown reporting mode");
@@ -200,8 +205,8 @@ function calculateMetric(d,resolve){
   value=(upper?Math.ceil(scaled-1e-10):Math.floor(scaled+1e-10))*step;
   if(Math.abs(value)<1e-12)value=0;
  }
- const approximate=a.estimated||b.estimated||!!v?.estimated||ranged||Math.abs(value-unrounded)>1e-9;
- const unit=["relative_increase","relative_reduction","rate_percent"].includes(d.operation)?"percent":d.operation==="percentage_point_change"?"percentage_points":["factor_increase","comparison_ratio"].includes(d.operation)?"ratio":d.operation==="total_time_saved"?a.unit.slice(0,-9):a.unit;
+ const approximate=a.estimated||!!b?.estimated||!!v?.estimated||ranged||Math.abs(value-unrounded)>1e-9;
+ const unit=["relative_increase","relative_reduction","rate_percent","ratio_to_reduction","ratio_to_percent"].includes(d.operation)?"percent":d.operation==="percentage_point_change"?"percentage_points":["factor_increase","comparison_ratio"].includes(d.operation)?"ratio":d.operation==="total_time_saved"?a.unit.slice(0,-9):a.unit;
  return {low,high,value,unit,kind:approximate?"derived_estimate":"derived",type:a.type};
 }
 function metricAuditErrors(audit,role,evidence,mapping,output,discovery){
@@ -224,7 +229,7 @@ function metricAuditErrors(audit,role,evidence,mapping,output,discovery){
    if(!m){add("metric audit record unresolved: "+k);continue}
    entries.set(k,{item,m,e});
    if(!item.reason.trim())add("metric selection reason missing: "+k);
-   if(item.scope_review!=="pass")add("metric scope review not passed: "+k);
+   if(item.scope_review==="pending"||(item.disposition!=="excluded"&&item.scope_review!=="pass"))add("metric scope review not passed: "+k);
    if((item.disposition==="selected")!==used.has(k))add("metric disposition/claim mismatch: "+k);
    if(item.disposition==="selected"&&!verified(e))add("selected metric evidence not verified: "+k);
   }

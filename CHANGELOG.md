@@ -21,3 +21,5 @@
 ## Unreleased - proposed metric intelligence
 - Add pre-writing quantitative discovery, conservative derivation, role-specific representation selection, and final whole-document quantitative audit to the existing skill. Retain original measurements, scoped alternatives, and reasons for exclusion in private records.
 - Extend the strict execution contract with a metric audit and raw/derived metric kinds. Verify calculations, source references, intervals, dispositions and recorded scope; do not claim semantic entailment. Preserve prior frozen executions under their original revision and prior structural/editorial safeguards. Add sanitized arithmetic and judgment regressions.
+
+- Handle existing fractional ratios directly without fabricated absolute measurements, permit explicitly reviewed unsupported observations to be excluded, and test paired bounds, conservative ratio rounding and usage/adoption separation.

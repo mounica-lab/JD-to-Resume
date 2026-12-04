@@ -130,7 +130,9 @@
               "comparison_ratio",
               "rate_percent",
               "percentage_point_change",
-              "total_time_saved"
+              "total_time_saved",
+              "ratio_to_reduction",
+              "ratio_to_percent"
             ]
           },
           "baseline": {
@@ -310,7 +312,6 @@
           "result",
           "operation",
           "baseline",
-          "comparison",
           "report_mode",
           "rounding_step",
           "calculated_low",
