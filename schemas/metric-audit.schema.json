@@ -335,6 +335,181 @@
     "review_reason": {
       "type": "string",
       "minLength": 1
+    },
+    "synthesis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+          },
+          "contribution_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            "minItems": 1
+          },
+          "searched_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+            },
+            "minItems": 1
+          },
+          "search_summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "coverage_review": {
+            "enum": [
+              "pass",
+              "material_omission",
+              "pending"
+            ]
+          },
+          "nonmetric_causal_reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "metric_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "disposition": {
+                  "enum": [
+                    "used",
+                    "excluded"
+                  ]
+                },
+                "relationship": {
+                  "enum": [
+                    "direct_impact",
+                    "shared_outcome",
+                    "contextual_scale",
+                    "unestablished"
+                  ]
+                },
+                "wording": {
+                  "enum": [
+                    "direct_causal",
+                    "bounded_outcome",
+                    "context_only",
+                    "omit"
+                  ]
+                },
+                "checks": {
+                  "type": "object",
+                  "properties": {
+                    "identity": {
+                      "enum": [
+                        "confirmed",
+                        "bounded",
+                        "incompatible",
+                        "unknown"
+                      ]
+                    },
+                    "initiative": {
+                      "enum": [
+                        "confirmed",
+                        "bounded",
+                        "incompatible",
+                        "unknown"
+                      ]
+                    },
+                    "period_population": {
+                      "enum": [
+                        "confirmed",
+                        "bounded",
+                        "incompatible",
+                        "unknown"
+                      ]
+                    },
+                    "ownership_lifecycle": {
+                      "enum": [
+                        "confirmed",
+                        "bounded",
+                        "incompatible",
+                        "unknown"
+                      ]
+                    },
+                    "conflicts": {
+                      "enum": [
+                        "confirmed",
+                        "bounded",
+                        "incompatible",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "identity",
+                    "initiative",
+                    "period_population",
+                    "ownership_lifecycle",
+                    "conflicts"
+                  ],
+                  "additionalProperties": false
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "causal_support": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "outcome_group": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+                },
+                "reuse_reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "evidence_id",
+                "metric_id",
+                "disposition",
+                "relationship",
+                "wording",
+                "checks",
+                "reason",
+                "causal_support",
+                "outcome_group",
+                "reuse_reason"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "claim_id",
+          "contribution_evidence_ids",
+          "searched_evidence_ids",
+          "search_summary",
+          "coverage_review",
+          "nonmetric_causal_reason",
+          "links"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
     }
   },
   "required": [
@@ -342,7 +517,8 @@
     "records",
     "derivations",
     "final_review",
-    "review_reason"
+    "review_reason",
+    "synthesis"
   ],
   "additionalProperties": false
 }

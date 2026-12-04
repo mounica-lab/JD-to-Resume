@@ -23,3 +23,7 @@
 - Extend the strict execution contract with a metric audit and raw/derived metric kinds. Verify calculations, source references, intervals, dispositions and recorded scope; do not claim semantic entailment. Preserve prior frozen executions under their original revision and prior structural/editorial safeguards. Add sanitized arithmetic and judgment regressions.
 
 - Handle existing fractional ratios directly without fabricated absolute measurements, permit explicitly reviewed unsupported observations to be excluded, and test paired bounds, conservative ratio rounding and usage/adoption separation.
+
+## Unreleased - proposed cross-story evidence synthesis
+- Integrate related-story retrieval and outcome attribution into evidence curation, metric intelligence, writing and review; require a claim-level synthesis audit in the existing metric-audit contract.
+- Add sanitized cross-source regression cases for direct, shared, contextual and unsupported outcomes, source binding, compatibility and duplicate outcome handling. No new runner, storage system or personal evidence in public changes.

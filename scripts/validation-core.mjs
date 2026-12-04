@@ -274,6 +274,48 @@ function metricAuditErrors(audit,role,evidence,mapping,output,discovery){
  }
  return errors;
 }
+function synthesisErrors(audit,evidence,output){
+ const errors=[],add=m=>errors.push(m),ev=new Map(evidence.map(e=>[e.id,e])),claims=new Map(output.claims.map(c=>[c.id,c]));
+ const key=x=>x.evidence_id+":"+x.metric_id;
+ const present=new Map(),groups=new Map(),metricGroups=new Map(),inventories=new Map(audit.records.map(r=>[r.evidence_id,r]));
+ const substantive=v=>typeof v==="string"&&v.trim()&&!/^(none|n\/a|not applicable|unknown|pending)$/i.test(v.trim());
+ for(const row of audit.synthesis){
+  const c=claims.get(row.claim_id),tag=": "+row.claim_id;
+  if(present.has(row.claim_id)||!c){add("duplicate or unresolved synthesis claim"+tag);continue}
+  present.set(row.claim_id,row);
+  if(row.coverage_review!=="pass"||!substantive(row.search_summary))add("cross-story coverage review not passed"+tag);
+  if(!unique(row.contribution_evidence_ids)||!unique(row.searched_evidence_ids)||row.searched_evidence_ids.some(i=>!ev.has(i))||row.contribution_evidence_ids.some(i=>!c.evidence_ids.includes(i)||!row.searched_evidence_ids.includes(i))||c.evidence_ids.some(i=>!row.searched_evidence_ids.includes(i)))add("cross-story contribution or search references unresolved"+tag);
+  const refs=c.metric_refs.map(key);
+  if(!unique(refs)||!unique(row.links.map(key))||refs.some(k=>!row.links.some(l=>key(l)===k&&l.disposition==="used")))add("synthesis metric coverage mismatch"+tag);
+  let direct=false;
+  for(const l of row.links){
+   const k=key(l),m=ev.get(l.evidence_id)?.metrics.find(x=>x.id===l.metric_id),record=inventories.get(l.evidence_id)?.metrics.find(x=>x.metric_id===l.metric_id);
+   if(!m||!record||!row.searched_evidence_ids.includes(l.evidence_id))add("synthesis outcome source unresolved"+tag+" "+k);
+   if(!substantive(l.reason))add("synthesis relationship reason missing"+tag);
+   if((l.disposition==="used")!==refs.includes(k))add("synthesis disposition/claim mismatch"+tag+" "+k);
+   if(l.disposition==="excluded"){
+    if(l.wording!=="omit")add("excluded relationship must not be expressed"+tag);
+    continue;
+   }
+   if(!c.evidence_ids.includes(l.evidence_id)||record?.disposition!=="selected")add("synthesized source not bound to final claim"+tag);
+   if(l.relationship==="unestablished")add("unestablished outcome relationship used"+tag);
+   if(Object.values(l.checks).some(v=>v==="incompatible"||v==="unknown"))add("unresolved cross-story compatibility"+tag+" "+k);
+   if(l.wording==="omit"||(l.relationship==="shared_outcome"&&l.wording!=="bounded_outcome")||(l.relationship==="contextual_scale"&&l.wording!=="context_only")||(l.relationship==="direct_impact"&&!["direct_causal","bounded_outcome"].includes(l.wording)))add("outcome wording exceeds attribution"+tag+" "+k);
+   if(l.relationship==="direct_impact"&&(!substantive(l.causal_support)||Object.values(l.checks).some(v=>v!=="confirmed")||m?.kind==="target"))add("direct impact requires confirmed source relationship"+tag);
+   if(l.wording==="direct_causal"){direct=true;if(!c.causal_claim)add("causal wording missing claim causal review"+tag)}
+   if(metricGroups.has(k)&&metricGroups.get(k)!==l.outcome_group)add("same metric assigned conflicting outcome groups"+tag);
+   metricGroups.set(k,l.outcome_group);
+   if(!groups.has(l.outcome_group))groups.set(l.outcome_group,[]);
+   groups.get(l.outcome_group).push({claim:c.id,reuse:l.reuse_reason});
+  }
+  if(c.causal_claim&&refs.length&&!direct&&!substantive(row.nonmetric_causal_reason))add("causal claim requires direct metric or separately reviewed nonmetric causation"+tag);
+ }
+ for(const c of output.claims)if(!present.has(c.id))add("missing claim synthesis review: "+c.id);
+ for(const [g,uses] of groups){
+  if(new Set(uses.map(x=>x.claim)).size>1&&uses.some(x=>!substantive(x.reuse)))add("repeated outcome group lacks reuse justification: "+g);
+ }
+ return errors;
+}
 function validateExecution(bundle,schemas,lenses) {
   const errors=[];
   if(!bundle||typeof bundle!=="object"||Array.isArray(bundle))return ["execution must be an object"];
@@ -289,6 +331,7 @@ function validateExecution(bundle,schemas,lenses) {
   if(errors.length)return errors;
   errors.push(...discoveryErrors(discovery,role,evidence,mapping,output));
   errors.push(...metricAuditErrors(metric_audit,role,evidence,mapping,output,discovery));
+  errors.push(...synthesisErrors(metric_audit,evidence,output));
   const norm=s=>s.replace(/[’‘]/g,"'").replace(/[–—]/g,"-").replace(/-\s*\n\s*(?=[a-z])/g,"").replace(/\s+/g," ").trim();
   const doc=norm(review.document_text);
   if(!doc||doc!==norm(review.reviewed_document_text))errors.push("review not bound to final document text");
